@@ -21,9 +21,10 @@ CSS = (face("G", "space-grotesk", 600) + face("M", "martian-mono", 400)
        f'text.s{{text-anchor:start}}.w{{fill:none;stroke:{LINE};stroke-width:4}}')
 
 
-def node(x, y, w, h, title, sub="", c=LAV, solid=False):
+def node(x, y, w, h, title, sub="", c=LAV, solid=False, size=33):
     fill = c if solid else c + "1f"
-    ts = ' style="fill:#0a1130"' if solid else ""
+    ts = f' style="font-size:{size}px{";fill:#0a1130" if solid else ""}"'
+    ss = ' style="fill:#0a1130"' if solid else ""
     rows = title.split("|")
     n = len(rows) + bool(sub)
     top = y + h / 2 - (n - 1) * 21
@@ -31,7 +32,7 @@ def node(x, y, w, h, title, sub="", c=LAV, solid=False):
     for i, r in enumerate(rows):
         out += f'<text class="n" x="{x + w / 2}" y="{top + i * 42}"{ts}>{r}</text>'
     if sub:
-        out += f'<text class="m" x="{x + w / 2}" y="{top + len(rows) * 42 + 2}"{ts}>{sub}</text>'
+        out += f'<text class="m" x="{x + w / 2}" y="{top + len(rows) * 42 + 2}"{ss}>{sub}</text>'
     return out
 
 
@@ -50,22 +51,25 @@ def svg(body):
 
 # --- boss attacks: bar length = warning time; the eyes (its weak spot) open after the 2 strongest
 SEC, ATK, EYES = 160, 150, 450
-boss = ""
+boss = '<text class="m s" x="50" y="66">BOSS ATTACKS</text>'
 for i, (name, sec, opens) in enumerate((("JAB", 1, False), ("BITE", 2, True), ("DEVOUR", 4, True))):
-    y, h, x = 110 + i * 250, 180, 300
+    y, h, x = 120 + i * 245, 180, 300
     boss += f'<text class="n s" x="50" y="{y + h / 2}" style="font-size:42px">{name}</text>'
-    boss += node(x, y, SEC * sec - 10, h, "WARNING" if sec > 1 else "WARN", f"{sec} s")
-    boss += node(x + SEC * sec, y, ATK, h, "ATTACK", c=HEAD, solid=True)
+    boss += node(x, y, SEC * sec - 10, h, "WARNING", f"{sec} s", size=27)
+    boss += node(x + SEC * sec, y, ATK, h, "ATTACK", c=HEAD, solid=True, size=27)
     if opens:
-        boss += node(x + SEC * sec + ATK + 10, y, EYES, h, "EYES OPEN", "a hit keeps them open", MINT)
+        boss += node(x + SEC * sec + ATK + 10, y, EYES, h, "EYES OPEN", "shoot to keep them open", MINT)
 
 # --- room flow, same arrangement as the original board
 W, RH = 400, 200
 X, Y = (100, 600, 1100), (70, 350, 630)
-rooms = [(0, 2, "CRASH|SITE", "practice", LAV), (0, 1, "RUINS|TUTORIAL", "teach", LAV), (1, 1, "RUINS|PUZZLE", "test", LAV),
-         (1, 2, "ACID|TUTORIAL", "teach", MINT), (2, 2, "ACID|PUZZLE", "test", MINT), (2, 1, "RISING|ACID", "build-up", MINT),
+rooms = [(0, 2, "CRASH|SITE", "start: practice", LAV), (0, 1, "RUINS 1", "teach", LAV), (1, 1, "RUINS 2", "test", LAV),
+         (1, 2, "ACID 1", "teach", MINT), (2, 2, "ACID 2", "test", MINT), (2, 1, "RISING|ACID", "build-up", MINT),
          (2, 0, "BOSS|ARENA", "climax", HEAD)]
 flow = "".join(node(X[a], Y[b], W, RH, t, s, c, c == HEAD) for a, b, t, s, c in rooms)
+for i, (t, c) in enumerate((("safe", LAV), ("deadly acid", MINT))):
+    flow += (f'<rect x="102" y="{84 + i * 56}" width="26" height="26" fill="{c}1f" stroke="{c}" stroke-width="4"/>'
+             f'<text class="m s" x="148" y="{97 + i * 56}">{t}</text>')
 for (a, b, *_), (c, d, *_) in zip(rooms, rooms[1:]):
     if b == d:
         flow += wire(f"M{X[a] + W} {Y[b] + RH / 2}H{X[c] - 6}")

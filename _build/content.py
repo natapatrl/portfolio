@@ -191,8 +191,8 @@ PROJECTS = [
         "roles": "Gameplay Designer | Level Designer | Creative Lead",
         "tags": ["Gameplay Design", "Level Design"],
         "genre": "Zero-G platformer",
-        "blurb": "A zero-G platformer where firing your gun is how you move, until the platforms run out "
-                 "and it becomes a boss fight.",
+        "blurb": "A zero-G platformer where firing your shotgun is how you move, until you're thrown into "
+                 "open space to fight a boss.",
         "stats": [
             ("Team size", "6"),
             ("Engine", "Unity"),
@@ -215,8 +215,9 @@ PROJECTS = [
         "history": [
             "Directed the game as creative lead, coordinating programmers and artists",
             "Designed the core mechanics, including player abilities and enemy attacks",
-            "Designed 5 progressively challenging levels and a diegetic tutorial",
+            "Designed 5 platforming levels, plus the tutorial and the boss arena",
             "Designed the boss fight and its state machine, working with the programmer to build it",
+            "Wrote the design document, from core mechanics to boss states",
         ],
         "sections": [],
         "gallery_ph": ["Level screenshot", "Boss fight screenshot"],
@@ -504,40 +505,37 @@ DESIGN_LOG = {
     "peritoneum": {
         "highlights": [
             ("DIEGETIC TUTORIAL", "Tutorial area screenshot",
-             ["The gun is both weapon and engine: every shot pushes the player",
-              "The thruster pack only nudges the player, so steering and shooting have to work together"],
-             ["The crash site doubles as a practice range, with no hazards",
-              "Walls and pillars make players steer, but hitting them costs nothing",
+             ["The shotgun is both weapon and engine: every shot pushes the player",
+              "The thruster pack (WASD) only nudges, so players must learn to steer and shoot at once"],
+             ["The crash site doubles as a practice range: walls and pillars to steer around, nothing that hurts",
               "It relies on what players already know: click the mouse, try WASD or arrow keys",
-              "The only thing left to learn is using both together"],
+              "The only thing left to learn is combining the two"],
              ["In our few playtest rounds, no one got stuck"],
              "A crash site that doubles as a practice range"),
-            ("BOSS FIGHT", "Boss fight clip or state diagram",
-             ["The theme, \"It's Not What It Seems\", called for a twist the player wouldn't expect",
+            ("BOSS FIGHT", "Boss fight clip",
+             ["The jam theme, \"It's Not What It Seems\", called for a twist players wouldn't expect",
               "The game had to turn from platforming to action without new controls"],
-             ["The ruins were inside the boss all along: it spits the player out into open space",
+             ["The levels were inside the boss all along: it spits the player out into open space",
               "With no platforms, the same moves become dodging and attacking",
-              "Its eyes are the only weak spot, open only after its 2 strongest attacks",
-              "Inspired by Titan Souls: no health bar, just a few hits to each eye"],
-             ["One jam player called it a highlight; it caught another off guard"],
+              "No health bar, as in Titan Souls: break both eyes to win, 1–2 perfect shotgun hits each"],
+             ["Players noticed the twist, and one jam player called the boss fight a highlight"],
              "Same controls, new genre",
-             # both diagrams are drawn by _build/diagrams.py from the original FigJam boards
+             # both diagrams are drawn by _build/diagrams.py, simplified from the original FigJam boards
              {"media": [("boss-attacks.webp", "The boss's 3 attacks: Jab, with a 1 second warning; Bite, with 2 seconds; and Devour, with 4. "
-                         "After Bite and Devour its eyes open, and a hit keeps them open longer")]}),
+                         "After Bite and Devour its eyes open, and shooting them keeps them open longer")]}),
             ("LEVEL PROGRESSION", "Level screenshot",
              ["Players start out unsteady in zero-G, but the boss fight demands speed and control",
-              "A short jam game has only a few rooms to get them there"],
-             ["Slow, safe ruins come first; acid adds the first deadly hazard",
-              "Each gets a tutorial room, then a puzzle room",
-              "Breaking a cyst opens the way but raises the acid: progress adds pressure",
-              "The rising acid escape builds up the pace before the boss"],
+              "A short jam game has only a few levels to get them there"],
+             ["Safe ruins first, then deadly acid: each is taught in one level and tested in the next",
+              "In the acid levels, opening a gate also raises the acid, so progress adds pressure",
+              "The last level is an escape from rising acid, building up the pace before the boss"],
              ["Jam players praised the level design and the smooth difficulty curve"],
              "Teach it, test it, then speed it up",
-             {"media": [("room-flow.webp", "Room flow: crash site, ruins tutorial, ruins puzzle, acid tutorial, acid puzzle, rising acid, boss arena")]}),
+             {"media": [("room-flow.webp", "Level flow: the crash site (start), 2 ruins levels and 2 acid levels that each teach then test, "
+                         "the rising acid build-up, and the boss arena as the climax")]}),
         ],
         "retrospective": "My first vision was a roguelike with build-crafting, but the jam only had room for its "
-                         "core. With more time, I'd add levels for a more gradual build-up, plus harder and more "
-                         "creative bosses.",
+                         "core. With more time, I'd add more levels, plus harder and more creative bosses.",
     },
     "world-x-recipe": {
         "highlights": [
