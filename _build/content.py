@@ -120,8 +120,8 @@ ABOUT = {
 CONTACT = {
     "heading": "INTERESTED IN MY RESUME?",
     "lines": [
-        "Reach out below. (Or via any convenient platform of your choice)",
-        "If I haven't already, I'll send you a version of my Resume tailored specifically for the occasion.",
+        "Reach out below (or via any convenient platform of your choice).",
+        "If I haven't already, I'll send you a version of my resume tailored specifically for the occasion.",
     ],
 }
 
@@ -133,7 +133,7 @@ PROJECTS = [
         "subtitle": "Global Game Jam → Steam release",
         "year": "2026",
         "kind": "Team Project",
-        "roles": "Gameplay Designer | Level Designer | UX Designer",
+        "roles": "Gameplay Designer | Level Designer | UX/UI Designer",
         "tags": ["Gameplay Design", "Level Design", "UX/UI Design"],
         "blurb": "A grid-based movement puzzle game that grew from an award-winning game jam entry "
                  "into a full commercial release.",
@@ -143,7 +143,8 @@ PROJECTS = [
         "tagline": "Movement-based color-shifting puzzle game.",
         "genre": "Color-shift puzzle",
         # Short HUD badges on the home featured block (kept to a couple of words each).
-        "badges": [("award", "1st place / GGJ 2026 Bangkok"), ("status", "Out now")],
+        # \u00a0 = no line break there, so on phones it wraps before "Game Dev Hub".
+        "badges": [("award", "1st place / GGJ\u00a02026 Game\u00a0Dev\u00a0Hub"), ("status", "Out now")],
         "awards": [
             "1st Place: Game Dev Hub Bangkok (Global Game Jam 2026)",
             "Finalist: Rising Star Award, Bangkok International Digital Content Festival (BIDC) 2026",
@@ -172,8 +173,8 @@ PROJECTS = [
         ],
         "history_title": "My Work",
         "history": [
-            "As the team's only game designer, designed every mechanic and the core loop, pitching "
-            "and iterating each with the team before it was final",
+            "Designed every mechanic and the core loop as the team's only game designer, pitching and "
+            "iterating with the team",
             "Designed 120+ levels across 10 worlds for the full release",
             "Designed all of the game's UI and feedback",
             "Designed undo, restart and a screen that tells stuck players to use them",
@@ -228,7 +229,7 @@ PROJECTS = [
         "subtitle": "Global Game Jam",
         "year": "2025",
         "kind": "Team Project",
-        "roles": "Gameplay Designer | UX Designer",
+        "roles": "Gameplay Designer | UX/UI Designer",
         "tags": ["Gameplay Design", "UX/UI Design"],
         "genre": "Claw-machine arcade",
         "blurb": "Arcade-inspired claw-machine game; Global Game Jam 2025 submission under the theme "
@@ -480,7 +481,7 @@ DESIGN_LOG = {
                              "An empty board: players use their new combo, as hard as the jam version's first level", (81.25, 40.5, 17.5, 10)),
                         ]}]}),
             ("DIEGETIC UI", "Jam console vs release console",
-             ["The jam version's only player aid was a fixed formula sheet",
+             ["The jam version's main player aid was a fixed formula sheet",
               "Invalid moves gave no reason, so the game felt abstract"],
              ["Reworked the in-world console to react to the player",
               "Holograms preview where the player's color will change",

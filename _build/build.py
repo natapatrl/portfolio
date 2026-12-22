@@ -144,7 +144,9 @@ def stat(pr, key):
 def spec_strip(pr):
     """Year / team / engine as a compact HUD readout instead of a sentence."""
     team = stat(pr, "Team size").split(" (")[0]     # compact row: "5", the page shows "5 (4 at the jam)"
-    engine = stat(pr, "Engine").replace("Unreal Fortnite (UEFN)", "UEFN")
+    # short engine names: the full ones (shown on the project pages) don't fit this column
+    engine = (stat(pr, "Engine").replace("Unreal Editor for Fortnite (UEFN)", "UEFN")
+              .replace("Unreal Engine", "Unreal"))
     cells = [("YEAR", pr["year"]), ("TEAM", team), ("ENGINE", engine)]
     return ('<span class="m-spec">' + "".join(
         f'<span><b>{e(k)}</b>{e(v)}</span>' for k, v in cells) + "</span>")
