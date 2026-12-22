@@ -668,14 +668,15 @@ def build_404():
     page("404.html", "Not found", "Page not found.", body, p="/portfolio/")
 
 
-# NL logo, in px at its top-bar size (46 x 36), so straight edges land on whole pixels. In both letters thick
-# strokes are 10 and thin strokes 3; grooves and gaps are 4. The N's two grooves pass each other by 16; the
-# right one stops at y = 26, level with the top of the L's foot.
-LOGO_W, LOGO_H = 46, 36
+# NL logo, in px at its top-bar size (44 x 36), so straight edges land on whole pixels. Thick strokes are 10
+# wide, thin ones 3; the N's solid ends and the L's foot are all 6 tall, so the foot doesn't outweigh the N.
+# Every gap is 4: grooves, between the letters, and around the eyes. The N's right groove stops at y = 30,
+# level with the top of the L's foot.
+LOGO_W, LOGO_H = 44, 36
 LOGO_ROUND = 0.5   # corner radius: just enough to take the edge off
-LOGO_N = [(0, 0), (10, 0), (10, 26), (14, 26), (14, 0), (17, 0), (17, 36), (7, 36), (7, 10), (3, 10), (3, 36), (0, 36)]
-LOGO_L = [(21, 0), (24, 0), (24, 26), (46, 26), (46, 36), (21, 36)]
-LOGO_EYES = [(29, 14), (37, 14)]   # each 4 x 8
+LOGO_N = [(0, 0), (10, 0), (10, 30), (14, 30), (14, 0), (17, 0), (17, 36), (7, 36), (7, 6), (3, 6), (3, 36), (0, 36)]
+LOGO_L = [(21, 0), (24, 0), (24, 30), (44, 30), (44, 36), (21, 36)]
+LOGO_EYES = [(28, 18), (36, 18)]   # each 4 x 8
 
 
 def round_poly(pts, r):
@@ -712,7 +713,7 @@ def nl_favicon():
             '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="16">'
             '<stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
             '<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><path d="M0 0h16v16H0z" fill="#0b1438"/>'
-            '<path d="M0 0h2v11h14v5H0zM6 5h2v4H6zM10 5h2v4h-2z" fill="url(#g)"/></svg>')
+            '<path d="M0 0h2v13h14v3H0zM6 7h2v4H6zM10 7h2v4h-2z" fill="url(#g)"/></svg>')
 
 
 def tear_edge(seed, cell, depth, width=480, loose=5, fill="#000"):
