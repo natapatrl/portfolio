@@ -534,8 +534,8 @@ DESIGN_LOG = {
              {"media": [("room-flow.webp", "Level flow: the crash site (start), 2 ruins levels and 2 acid levels that each teach then test, "
                          "the rising acid build-up, and the boss arena as the climax")]}),
         ],
-        "retrospective": "My first vision was a roguelike with build-crafting, but the jam only had room for its "
-                         "core. With more time, I'd add more levels, plus harder and more creative bosses.",
+        "retrospective": "My first vision was a roguelike with build-crafting, but we only had 10 days of "
+                         "evenings. I learned to pick 1 strong mechanic and build everything around it, even the boss.",
     },
     "world-x-recipe": {
         "highlights": [
