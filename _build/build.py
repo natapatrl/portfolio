@@ -84,7 +84,7 @@ def page(rel_out, title, desc, body, active=None, p=None):
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="{home}" aria-label="Natapatr Lorsathian, home">
-    <img class="brand-mark" src="{p}assets/logo.svg" alt="" width="80" height="45">
+    {nl_logo(inline=True)}
     <span class="brand-text"><span class="brand-name">NATAPATR LORSATHIAN</span><span class="brand-role">game designer</span></span>
   </a>
   <nav class="site-nav" aria-label="Main">{nav}</nav>
@@ -668,36 +668,51 @@ def build_404():
     page("404.html", "Not found", "Page not found.", body, p="/portfolio/")
 
 
-LOGO_CELL = 5   # px per logo cell in the top bar
+LOGO_CELL = 6   # px per logo unit in the top bar (12 x 8 units = 72 x 48 px)
+LOGO_ROUND = 0.22   # corner radius in units ("Soft")
+
+# Units. Thick strokes are 3, thin strokes 1, in both letters. The N's two grooves are 5 long, so they
+# pass each other by 2; the right one stops at y = 5, level with the top of the L's foot.
+LOGO_N = [(0, 0), (3, 0), (3, 5), (4, 5), (4, 0), (5, 0), (5, 8), (2, 8), (2, 3), (1, 3), (1, 8), (0, 8)]
+LOGO_L = [(6, 0), (7, 0), (7, 5), (12, 5), (12, 8), (6, 8)]
+LOGO_EYES = [(8, 2), (10, 2)]   # each 1 x 2
 
 
-def nl_logo():
-    """Pixel NL plate (logo concept 6a, 2026-11-07). One grid: the letters, the corner cuts and
-    the "/" are all whole cells. Letters are 5 cells tall with 1-cell strokes; the "/" (the site's
-    link flair) sits in the L's empty top-right corner. Corners are deliberately uneven: top-left
-    loses one cell, bottom-right a two-step cut, the other two stay square. The letters and "/"
-    are real holes, so the header shows through. Mint gradient plus a top sheen."""
-    n = ["X....X", "XX...X", "X.X..X", "X..X.X", "X...XX"]
-    l = ["X....", "X....", "X....", "X....", "XXXXX"]
-    glyph = [a + "." + c for a, c in zip(n, l)]
-    pad = 2
-    w, h = len(glyph[0]) + pad * 2, len(glyph) + pad * 2      # 16 x 9 cells
-    holes = {(x + pad, y + pad) for y, row in enumerate(glyph) for x, c in enumerate(row) if c == "X"}
-    holes |= {(13, 2), (12, 3), (11, 4)}                       # the "/"
-    holes |= {(0, 0)}                                          # top-left: one cell
-    holes |= {(w - 1, h - 1), (w - 2, h - 1), (w - 1, h - 2)}  # bottom-right: two steps
-    cells = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>'
-                    for y in range(h) for x in range(w) if (x, y) not in holes)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w * LOGO_CELL}" '
-            f'height="{h * LOGO_CELL}" shape-rendering="crispEdges">'
-            f'<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="{h}">'
-            '<stop offset="0" stop-color="#d6fff1"/><stop offset=".55" stop-color="#9ef5d6"/>'
-            '<stop offset="1" stop-color="#5fd9b3"/></linearGradient>'
-            '<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/>'
-            '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-            f'<clipPath id="c">{cells}</clipPath></defs>'
-            f'<g clip-path="url(#c)"><rect width="{w}" height="{h}" fill="url(#g)"/>'
-            f'<rect width="{w}" height="5" fill="url(#s)"/></g></svg>')
+def round_poly(pts, r):
+    """SVG path for a polygon with every corner, outer and inner, rounded by r."""
+    out, n = [], len(pts)
+    for i, (cx, cy) in enumerate(pts):
+        def toward(q, d):
+            length = ((q[0] - cx) ** 2 + (q[1] - cy) ** 2) ** 0.5
+            return f"{round(cx + (q[0] - cx) / length * d, 3):g} {round(cy + (q[1] - cy) / length * d, 3):g}"
+        prev, nxt = pts[i - 1], pts[(i + 1) % n]
+        out.append(f'{"L" if i else "M"}{toward(prev, r)}C{toward(prev, r * .45)} {toward(nxt, r * .45)} {toward(nxt, r)}')
+    return "".join(out) + "Z"
+
+
+def nl_logo(inline=False):
+    """NL logo (2026-12-22). Both letters are one mint colour; the face is the dark space above the L's
+    foot, drawn only as two eyes. It needs a dark background. inline=True is the top-bar copy: hidden
+    from screen readers (the link has a label) and its eyes blink on hover (.nl-eye in style.css)."""
+    attrs = ' class="brand-mark" aria-hidden="true" focusable="false"' if inline else ""
+    gid = "nl-g" if inline else "g"
+    eyes = "".join(f'<rect class="nl-eye" x="{x}" y="{y}" width="1" height="2" rx="{LOGO_ROUND * .9:.2g}"/>'
+                   for x, y in LOGO_EYES)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg"{attrs} viewBox="0 0 12 8" width="{12 * LOGO_CELL}" '
+            f'height="{8 * LOGO_CELL}"><defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
+            'x2="12" y2="8"><stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
+            f'<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><g fill="url(#{gid})">'
+            f'<path d="{round_poly(LOGO_N, LOGO_ROUND)}{round_poly(LOGO_L, LOGO_ROUND)}"/>{eyes}</g></svg>')
+
+
+def nl_favicon():
+    """Tab icon: the L and the eyes on their own dark tile, so it works on light and dark tabs.
+    8 x 8 hard pixels (2 px each at 16 px); rounded corners would blur at that size."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="64" height="64" shape-rendering="crispEdges">'
+            '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="8" y2="8">'
+            '<stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
+            '<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><path d="M0 0h8v8H0z" fill="#0b1438"/>'
+            '<path d="M0 0h1v5h7v3H0zM3 2h1v2H3zM5 2h1v2H5z" fill="url(#g)"/></svg>')
 
 
 def tear_edge(seed, cell, depth, width=480, loose=5, fill="#000"):
@@ -728,9 +743,8 @@ def build_assets():
     for side, seed in (("top", 11), ("bottom", 23)):
         svg, _ = tear_edge(seed, QUEST_EDGE["cell"], QUEST_EDGE["depth"], QUEST_EDGE["width"], QUEST_EDGE["loose"])
         write(f"assets/quest-edge-{side}.svg", svg)
-    logo = nl_logo()
-    write("assets/logo.svg", logo)
-    write("assets/favicon.svg", logo)
+    write("assets/logo.svg", nl_logo())
+    write("assets/favicon.svg", nl_favicon())
     here = os.path.dirname(__file__)
     for name in ("style.css", "site.js"):
         with open(os.path.join(here, name), encoding="utf-8") as f:

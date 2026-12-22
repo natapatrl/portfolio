@@ -77,7 +77,12 @@ h1, h2, h3 { font-family: var(--grot); font-weight: 500; line-height: 1.15; marg
   border-bottom: 1px solid var(--line-strong);
 }
 .brand { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: var(--head); }
-.brand-mark { display: block; height: 45px; width: 80px; image-rendering: pixelated; }
+.brand-mark { display: block; flex: none; width: 72px; height: 48px; }
+.nl-eye { transform-box: fill-box; transform-origin: 50% 70%; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover .nl-eye, .brand:focus-visible .nl-eye { animation: nl-blink 0.56s steps(1, end); }
+}
+@keyframes nl-blink { 0%, 60% { transform: scaleY(0.3); } 20%, 80%, 100% { transform: none; } }
 .brand-name { display: block; white-space: nowrap; font: 500 var(--fs-caps-l)/1.2 var(--grot); letter-spacing: 0.26em; }
 .brand-role { display: block; font: 400 var(--fs-label) var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-top: 0.25rem; }
 .brand:hover .brand-name { color: var(--mint); }
@@ -759,7 +764,7 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
   .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-around; }
   .site-nav a { padding: 0.55rem 0.3rem; font-size: var(--fs-caps); letter-spacing: 0.16em; }
   .brand-name { font-size: var(--fs-caps); letter-spacing: 0.2em; white-space: normal; }
-  .brand-mark { width: 64px; height: 36px; }
+  .brand-mark { width: 60px; height: 40px; }
   .read { display: none; }
   .site-header { grid-template-columns: 1fr; }
   .site-footer { padding-inline: 1rem; }
