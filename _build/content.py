@@ -507,9 +507,14 @@ DESIGN_LOG = {
     "peritoneum": {
         "highlights": [
             ("DIEGETIC TUTORIAL", "Tutorial area screenshot",
-             "[ the gun-blast movement is unusual; what players had to figure out ]",
-             "[ how the tutorial lets players experiment instead of reading instructions ]",
-             "[ how quickly players got the movement in playtests ]"),
+             ["The gun is both weapon and engine: every shot pushes the player",
+              "Players must steer with the thruster pack and aim shots at the same time"],
+             ["The crash site doubles as a practice range, with no hazards",
+              "Walls and pillars make players steer, but hitting them costs nothing",
+              "It relies on what players already know: click the mouse, try WASD or arrow keys",
+              "The only thing left to learn is using both together"],
+             ["In our few playtest rounds, no one got stuck"],
+             "A crash site that doubles as a practice range"),
             ("BOSS FIGHT", "Boss fight clip or state diagram",
              "[ what the boss needed to test from everything the player learned ]",
              "[ the state machine design, and working with the programmer to build it ]",
