@@ -668,14 +668,14 @@ def build_404():
     page("404.html", "Not found", "Page not found.", body, p="/portfolio/")
 
 
-LOGO_CELL = 6   # px per logo unit in the top bar (12 x 8 units = 72 x 48 px)
-LOGO_ROUND = 0.22   # corner radius in units ("Soft")
-
-# Units. Thick strokes are 3, thin strokes 1, in both letters. The N's two grooves are 5 long, so they
-# pass each other by 2; the right one stops at y = 5, level with the top of the L's foot.
-LOGO_N = [(0, 0), (3, 0), (3, 5), (4, 5), (4, 0), (5, 0), (5, 8), (2, 8), (2, 3), (1, 3), (1, 8), (0, 8)]
-LOGO_L = [(6, 0), (7, 0), (7, 5), (12, 5), (12, 8), (6, 8)]
-LOGO_EYES = [(8, 2), (10, 2)]   # each 1 x 2
+# NL logo, in px at its top-bar size (46 x 36), so straight edges land on whole pixels. In both letters thick
+# strokes are 10 and thin strokes 3; grooves and gaps are 4. The N's two grooves pass each other by 16; the
+# right one stops at y = 26, level with the top of the L's foot.
+LOGO_W, LOGO_H = 46, 36
+LOGO_ROUND = 0.5   # corner radius: just enough to take the edge off
+LOGO_N = [(0, 0), (10, 0), (10, 26), (14, 26), (14, 0), (17, 0), (17, 36), (7, 36), (7, 10), (3, 10), (3, 36), (0, 36)]
+LOGO_L = [(21, 0), (24, 0), (24, 26), (46, 26), (46, 36), (21, 36)]
+LOGO_EYES = [(29, 14), (37, 14)]   # each 4 x 8
 
 
 def round_poly(pts, r):
@@ -696,23 +696,23 @@ def nl_logo(inline=False):
     from screen readers (the link has a label) and its eyes blink on hover (.nl-eye in style.css)."""
     attrs = ' class="brand-mark" aria-hidden="true" focusable="false"' if inline else ""
     gid = "nl-g" if inline else "g"
-    eyes = "".join(f'<rect class="nl-eye" x="{x}" y="{y}" width="1" height="2" rx="{LOGO_ROUND * .9:.2g}"/>'
+    eyes = "".join(f'<rect class="nl-eye" x="{x}" y="{y}" width="4" height="8" rx="{LOGO_ROUND}"/>'
                    for x, y in LOGO_EYES)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg"{attrs} viewBox="0 0 12 8" width="{12 * LOGO_CELL}" '
-            f'height="{8 * LOGO_CELL}"><defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
-            'x2="12" y2="8"><stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg"{attrs} viewBox="0 0 {LOGO_W} {LOGO_H}" width="{LOGO_W}" '
+            f'height="{LOGO_H}"><defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
+            f'x2="{LOGO_W}" y2="{LOGO_H}"><stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
             f'<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><g fill="url(#{gid})">'
             f'<path d="{round_poly(LOGO_N, LOGO_ROUND)}{round_poly(LOGO_L, LOGO_ROUND)}"/>{eyes}</g></svg>')
 
 
 def nl_favicon():
     """Tab icon: the L and the eyes on their own dark tile, so it works on light and dark tabs.
-    8 x 8 hard pixels (2 px each at 16 px); rounded corners would blur at that size."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="64" height="64" shape-rendering="crispEdges">'
-            '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="8" y2="8">'
+    16 x 16 hard pixels; rounded corners would blur at that size."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="64" height="64" shape-rendering="crispEdges">'
+            '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="16">'
             '<stop offset="0" stop-color="#e8fff8"/><stop offset=".55" stop-color="#a6f6da"/>'
-            '<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><path d="M0 0h8v8H0z" fill="#0b1438"/>'
-            '<path d="M0 0h1v5h7v3H0zM3 2h1v2H3zM5 2h1v2H5z" fill="url(#g)"/></svg>')
+            '<stop offset="1" stop-color="#5fd9b3"/></linearGradient></defs><path d="M0 0h16v16H0z" fill="#0b1438"/>'
+            '<path d="M0 0h2v11h14v5H0zM6 5h2v4H6zM10 5h2v4h-2z" fill="url(#g)"/></svg>')
 
 
 def tear_edge(seed, cell, depth, width=480, loose=5, fill="#000"):
