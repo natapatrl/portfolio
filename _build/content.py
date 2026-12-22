@@ -453,7 +453,7 @@ DESIGN_LOG = {
              {"switch": ("MECHANIC 1", "MECHANIC 2", "MASTERY"),
               "media": [("puzzle-mech1.webp", "Teaching level built around shift tiles: a loop of round tiles in 4 colors",
                          [(42.2, 38.9, "Shift tiles force a color change; each works once")]),
-                        ("puzzle-mech2.webp", "Teaching level built around color morph: 3 firewalls in a row before the goal",
+                        ("puzzle-mech2.webp", "Teaching level built around color morph: a blue firewall on one side, red and yellow firewalls before the goal on the other",
                          [(81.5, 47.75, 18, 24.5, "Color morph: a listed combo of valid moves changes the player's color")]),
                         ("puzzle-mastery.mp4", "A mastery level being solved, using shift tiles, color morph and firewalls together")], "open": 0}),
             ("TUTORIAL", "Jam opening level vs release opening levels",
@@ -498,7 +498,7 @@ DESIGN_LOG = {
                           (92.4, 35.25, 5.2, 19.5, "State indicators show the current color and the mix in progress"),
                           ([(87.75, 80, 18.5, 20), (29.8, 87.5, 6, 11.5), (25.5, 13.4, 7, 13)], "On-screen keys, undo and restart match the real controls, and all are clickable")])]}),
         ],
-        "retro_fig": {"media": [("retro-late.webp", "A World 4 level with shift tiles, firewalls and other mechanics on one board")]},
+        "retro_fig": {"media": [("retro-late.webp", "A World 4 level with firewalls in 4 colors and several other mechanics on one board")]},
         "retrospective": "My first commercial release showed me how wide real players' skill range is. I "
                          "now design for the player from the start: challenging for experts, easy to "
                          "pick up for beginners.",

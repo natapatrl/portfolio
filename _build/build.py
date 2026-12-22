@@ -337,7 +337,7 @@ def build_about():
   <script type="application/json" id="chat-data">{data}</script>
 </section>
 """
-    page("about/index.html", "About", "About Nat - a versatile game designer who enjoys UI/UX and level design the most.",
+    page("about/index.html", "About", "About Nat - a versatile game designer who enjoys UX/UI and level design the most.",
          body, active="ABOUT")
 
 
