@@ -478,9 +478,11 @@ def hl_figure(label, caption, fig, base=""):
 
 
 def thumb_src(fig):
-    """Small still for the Overview menu: the last pane (the final version)."""
+    """Small still for the Overview menu: the last pane (the final version), or fig["thumb"] when set."""
     if not fig.get("media"):
         return None
+    if fig.get("thumb"):
+        return fig["thumb"].rsplit(".", 1)[0] + "-sm.webp"
     last = [m for m in fig["media"] if m][-1]
     if isinstance(last, dict):
         last = last["steps"][-1]
