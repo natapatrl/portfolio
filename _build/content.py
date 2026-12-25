@@ -381,7 +381,7 @@ PROJECTS = [
         "roles": "Gameplay Designer | Level Designer",
         "tags": ["Gameplay Design", "Level Design"],
         "genre": "Escape room puzzle",
-        "blurb": "A supernatural escape room where light and level flow guide players from 1 puzzle to "
+        "blurb": "A supernatural escape room where light and level flow guide players from one puzzle to "
                  "the next.",
         "stats": [
             ("Team size", "9"),
@@ -456,7 +456,7 @@ DESIGN_LOG = {
              ["The jam version had 12 levels on 3 mechanics, with steep difficulty jumps",
               "At 120+ levels, difficulty had to rise without levels just getting longer"],
              ["Difficulty comes from mechanics reacting to each other, not from length",
-              "Teaching levels cover 1 idea before mastery levels combine them, to smooth the jumps",
+              "Teaching levels cover one idea before mastery levels combine them, to smooth the jumps",
               "Filler moves were cut: challenging, not tedious"],
              ["At conventions, most players kept solving; without a queue, sessions often ran 30–40 minutes",
               "\"How did you design the puzzles?\" was the question I heard most"],
@@ -533,7 +533,7 @@ DESIGN_LOG = {
               "With no platforms, the same moves become dodging and attacking",
               "No health bar, as in Titan Souls: break both eyes to win, 1–2 perfect shotgun hits each"],
              ["Players handled the boss with moves they already knew, so the new genre needed no tutorial",
-              "Players noticed the twist, and 1 jam player called the boss fight a highlight"],
+              "Players noticed the twist, and one jam player called the boss fight a highlight"],
              "Same controls, new genre",
              # both diagrams are drawn by _build/diagrams.py, simplified from the original FigJam boards
              {"media": [("boss-attacks.webp", "The boss's 3 attacks: Jab, with a 1 second warning; Bite, with 2 seconds; and Devour, with 4. "
@@ -541,7 +541,7 @@ DESIGN_LOG = {
             ("LEVEL PROGRESSION", "Level screenshot",
              ["Players start out unsteady in zero-G, but the boss fight demands speed and control",
               "A short jam game has only a few levels to get them there"],
-             ["Safe ruins first, then deadly acid: each is taught in 1 level and tested in the next",
+             ["Safe ruins first, then deadly acid: each is taught in one level and tested in the next",
               "In the acid levels, opening a gate also raises the acid, so progress adds pressure",
               "The last level is an escape from rising acid, building up the pace before the boss"],
              ["Jam players praised the level design and the smooth difficulty curve"],
@@ -550,12 +550,12 @@ DESIGN_LOG = {
                          "the rising acid build-up, and the boss arena as the climax")]}),
         ],
         "retrospective": "My first vision was a roguelike with build-crafting, but we only had 10 days of "
-                         "evenings. I learned to pick 1 strong mechanic and build everything around it, even the boss.",
+                         "evenings. I learned to pick one strong mechanic and build everything around it, even the boss.",
     },
     "world-x-recipe": {
         "highlights": [
             ("CORE LOOP", "Meteors falling on the farm",
-             ["47 hours only left room for 1 simple loop, and it got repetitive: no round built to a peak"],
+             ["47 hours only left room for one simple loop, and it got repetitive: no round built to a peak"],
              ["A claw machine: players already know how to move and grab, so 2 controls are enough",
               "A disaster meter fills on its own, so pressure rises without adding a control",
               "A full meter drops meteors, so players must dodge while they collect, breaking the routine"],
@@ -570,7 +570,7 @@ DESIGN_LOG = {
               "Fixing them ate up a lot of our 47 hours"],
              ["Dropped the stacks and gave each ingredient its own behavior, so the board keeps changing by itself",
               "Wheat spreads, cows eat it, chickens multiply and boxes get in the way",
-              "Kept 1 physics bug for the surprise: ingredients can get launched as they land"],
+              "Kept one physics bug for the surprise: ingredients can get launched as they land"],
              ["Every grab is a trade-off: clear the cows and wheat takes over; leave them and no wheat survives",
               "With no stacks left to fix, the team could finish the game"],
              "Every grab changes what grows next",
@@ -604,39 +604,40 @@ DESIGN_LOG = {
     },
     "biotech-lab": {
         "highlights": [
+            # Nat's own framing (2026-12-26): twist after twist, conveyed by the space itself; techniques from Destiny 2
             ("VISUAL STORYTELLING", "Lab interior with the miniature enclosure",
-             ["My first environmental storytelling level: the story had to come across without words",
-              "A mystery only works if players can connect its clues on their own"],
-             ["Showed the effects first and the cause last, so each space answers 1 question and raises the next",
-              "A miniature in the lab explains the fake sky, and an overgrown enclosure shows the "
-              "experiment failing",
+             ["The story is twist after twist, and each one had to come across without words",
+              "Players start out knowing nothing, and have to learn what this whole place is as they go"],
+             ["Built the level as an investigation: each space tells its own part, and the player's path strings them together",
+              "Each discovery changes the last: the neighborhood is an enclosure, the enclosure is an experiment, "
+              "and the experiment has failed",
               "Framed each clue as a point of interest, using composition from my photography hobby"],
-             ["The last clue connects the rest: 1 glowing tree is the source of the experiment, the overgrowth "
-              "and the search"],
-             "Effects first, cause last",
+             ["Walking the route is what tells the story, from a sky that turns out to be fake to the glowing tree "
+              "behind it all"],
+             "Twist after twist, without words",
              {"media": [("lab.webp", "The lab seen from the overhang: control consoles on the left and a bright glass room with potted plants on the right",
                          [(64.7, 75.8, 34.6, 33.6, "A miniature of the enclosure: plants under screens bright enough to act as a sun")])]}),
             ("LEVEL FLOW", "Level blueprint or route map",
-             ["A linear route through a facility can feel like 1 corridor after another",
-              "Midway, the player returns to the starting house, which could feel like lost progress"],
-             ["Tight spaces open into big reveals: an airlock before the lab, a tunnel before the final clearing",
-              "Leading lines show the way: the main road outside, pipes toward the exit in the lab",
-              "A zombie chase ends in a portal home, where a keycard now opens a locked door"],
-             ["The route shifts from exploring to escaping to searching, and the return moves the story forward"],
-             "Tight spaces, big reveals",
+             ["A plain walk between twists gets boring, and the tension drops",
+              "At the turning point, players should run without being told to"],
+             ["A zombie chase forces the run: players react before they think, so the walk becomes an escape",
+              "The chase ends in a portal home, where a keycard now opens a locked door",
+              "Tight spaces build up to the big reveals: an airlock before the lab, a tunnel before the clearing"],
+             ["The pace shifts from exploring to escaping to searching, so the walks build tension instead of losing it"],
+             "Turning a plain walk into an escape",
              # drawn by _build/diagrams.py from Nat's walkthrough
              {"media": [("route.webp", "Route: house, behind the walls, airlock, lab, corridor, overgrown enclosure, a chase through a portal, "
                          "back to the house for the keycard, control room, tunnel, and the clearing as the final reveal. "
                          "Tight spaces come right before each reveal")]}),
-            ("LIGHT AND GROWTH", "Overgrown enclosure or the tree in the clearing",
-             ["The neighborhood, lab and dig site look nothing alike, but must read as 1 story"],
-             ["Unnatural light runs through all of it: the screens in the sky, the lab's miniature sun, the tree",
-              "Plants build up along the way: a few in the lab, more in the corridor, then a whole enclosure overrun",
-              "The last tunnel repeats that build-up, closing in until the clearing opens around the tree"],
-             ["Both threads end at the tree, so the final image answers the mystery without a word"],
-             "2 visual threads, 1 source",
+            ("PLAYER GUIDANCE", "The tree in the clearing",
+             ["A twist only works if players notice it, and nothing tells them where to look"],
+             ["Learned from Destiny 2: light, leading lines and layout can funnel players toward a point of interest",
+              "The main road leads out of the neighborhood, and pipes lead to the lab's exit",
+              "The last tunnel closes in with plants, so the glowing tree ahead draws the eye"],
+             ["The space does the pointing, so players reach each twist in order and still feel like they found it"],
+             "Funneling players toward each twist",
              {"media": [("clearing.webp", "The final clearing: dark plants close in on both sides around a glowing white Christmas tree",
-                         [(47.6, 52.5, 18, 52, "The tree gives off the same unnatural light seen since the start")])]}),
+                         [(47.6, 52.5, 18, 52, "Dark plants frame the light, so the eye goes straight to the tree")])]}),
         ],
         "retrospective": "I polished the lighting and decoration too early, which left the core spaces rushed at "
                          "the end of the 3 weeks. I learned to finish the spaces that carry the story first, "
@@ -663,10 +664,10 @@ DESIGN_LOG = {
             ("PUZZLE FLOW", "Puzzle flowchart",
              ["The team inherited a vague concept from a former member",
               "With no shared plan, roles kept waiting on each other"],
-             ["Mapped every puzzle step into 1 flowchart: theme, mechanics, items and event triggers",
+             ["Mapped every puzzle step into one flowchart: theme, mechanics, items and event triggers",
               "Each step points to the next, so the chart doubles as the player's path"],
              ["All roles could work in parallel, which cleared many of the bottlenecks"],
-             "1 flowchart for the whole team",
+             "One flowchart for the whole team",
              # drawn by _build/diagrams.py, simplified from the original board
              {"media": [("foyer-flow.webp", "Puzzle flow of the foyer, the tutorial area: a paper note teaches interacting, the amulet teaches "
                          "crouching, Ghost Sight reveals the clue, the vase hides the key, and the key opens the door to the living room")]}),
