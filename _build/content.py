@@ -281,7 +281,8 @@ PROJECTS = [
         "roles": "Level Designer",
         "tags": ["Level Design"],
         "genre": "Narrative level",
-        "blurb": "Practice and showcase on scene composition, level flow and environmental storytelling.",
+        "blurb": "A level that tells its story without words: a quiet neighborhood under a fake sky, and the "
+                 "experiment hidden behind it.",
         "stats": [
             ("Team size", "Solo"),
             ("Engine", "Unreal Editor for Fortnite (UEFN)"),
@@ -299,12 +300,10 @@ PROJECTS = [
         ],
         "history_title": "My Work",
         "history": [
-            "Drafted level blueprint",
-            "Blocked out the level",
-            "Set-dressed the level",
-            "Added and tuned the lighting",
+            "Created the story and planned how each space reveals it",
+            "Drafted the blueprint and blocked out the level",
+            "Set-dressed and lit every space",
             "Implemented sound effects and BGM",
-            "Conducted playtests",
         ],
         "sections": [
             ("Scene Composition", [
@@ -593,19 +592,35 @@ DESIGN_LOG = {
     },
     "biotech-lab": {
         "highlights": [
-            ("SCENE COMPOSITION", "Point-of-interest / composition screenshot",
-             ["My first environmental storytelling level: telling the story without words was hard"],
-             ["Used composition from my photography to place points of interest that guide the player"],
-             ["Once the narrative was set, the level came together in the final days"]),
-            ("LEVEL FLOW", "Level blueprint or block-out",
-             ["[ what route the player should take, and what they should notice along the way ]"],
-             ["[ how the blueprint and block-out shape the path from one story beat to the next ]"],
-             ["[ how playtesters moved through it ]"]),
-            ("LIGHT AND SOUND", "Final set-dressed and lit shot",
-             ["[ what mood or story detail the space needed to carry ]"],
-             ["[ how lighting, set dressing, SFX and BGM were used to tell it ]"],
-             ["[ what players picked up from it ]"]),
+            ("VISUAL STORYTELLING", "Lab interior with the miniature enclosure",
+             ["My first environmental storytelling level: the story had to come across without words",
+              "A mystery only works if players can connect its clues on their own"],
+             ["Showed the effects first and the cause last, so each space answers 1 question and raises the next",
+              "A miniature in the lab explains the fake sky, and an overgrown enclosure shows the "
+              "experiment failing",
+              "Framed each clue as a point of interest, using composition from my photography hobby"],
+             ["The last clue connects the rest: 1 glowing tree is the source of the experiment, the overgrowth "
+              "and the search"],
+             "Effects first, cause last"),
+            ("LEVEL FLOW", "Level blueprint or route map",
+             ["A linear route through a facility can feel like 1 corridor after another",
+              "Midway, the player returns to the starting house, which could feel like lost progress"],
+             ["Tight spaces open into big reveals: an airlock before the lab, a tunnel before the final clearing",
+              "Leading lines show the way: the main road outside, pipes toward the exit in the lab",
+              "A zombie chase ends in a portal home, where a keycard now opens a locked door"],
+             ["The route shifts from exploring to escaping to searching, and the return moves the story forward"],
+             "Tight spaces, big reveals"),
+            ("LIGHT AND GROWTH", "Overgrown enclosure or the tree in the clearing",
+             ["The neighborhood, lab and dig site look nothing alike, but must read as 1 story"],
+             ["Unnatural light runs through all of it: the screens in the sky, the lab's miniature sun, the tree",
+              "Plants build up along the way: a few in the lab, more in the corridor, then a whole enclosure overrun",
+              "The last tunnel repeats that build-up, closing in until the clearing opens around the tree"],
+             ["Both threads end at the tree, so the final image answers the mystery without a word"],
+             "2 visual threads, 1 source"),
         ],
+        "retrospective": "I polished the lighting and decoration too early, which left the core spaces rushed at "
+                         "the end of the 3 weeks. I learned to finish the spaces that carry the story first, "
+                         "then polish.",
     },
     "frost-fortress": {
         "highlights": [
