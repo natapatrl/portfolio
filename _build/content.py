@@ -180,6 +180,7 @@ PROJECTS = [
             "Designed 120+ levels across 10 worlds for the full release",
             "Designed all of the game's UI and feedback",
             "Designed undo, restart and a screen that tells stuck players to use them",
+            "Pushed for accessibility features, including color-blind support",
             "Built and playtested every level in Unity",
         ],
         "sections": [],
