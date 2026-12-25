@@ -126,6 +126,8 @@ CONTACT = {
 }
 
 # Order here = order on the site. The first project is the featured one on the home page.
+# "hidden": True leaves a project off the whole site (its text stays here for later).
+# "hero": {"img", "alt"} = the main picture when there is no trailer; also the cover in lists.
 PROJECTS = [
     {
         "slug": "anonymized",
@@ -202,6 +204,8 @@ PROJECTS = [
         ],
         "links": [("Play on itch.io", "https://arkudada.itch.io/peritoneum")],
         "hero_ph": "Peritoneum gameplay screenshot",
+        "hero": {"img": "img/peritoneum/crash-site.webp",
+                 "alt": "The player floats above a crashed ship in ruins made of carved stone blocks, firing a shotgun to the left"},
         "overview": [
             "Peritoneum is an experimental platformer created under the jam's theme, \"Not What It "
             "Seems.\" It subverts the traditional platformer tropes by introducing unexpected mechanics.",
@@ -291,6 +295,8 @@ PROJECTS = [
         ],
         "links": [],
         "hero_ph": "Biotech Lab environment shot",
+        "hero": {"img": "img/biotech-lab/clearing.webp",
+                 "alt": "A decorated white Christmas tree glows in a clearing, framed by dark jungle plants"},
         "overview": [
             "This project marked my first attempt at environmental storytelling, and initially, I "
             "struggled with conveying the narrative without relying on words.",
@@ -319,6 +325,7 @@ PROJECTS = [
     },
     {
         "slug": "frost-fortress",
+        "hidden": True,      # launch set, 2026-12-26: 2 of its 3 tabs still need facts from Nat
         "title": "Frost Fortress",
         "subtitle": "Multiplayer Level Design",
         "year": "2024",
@@ -374,8 +381,8 @@ PROJECTS = [
         "roles": "Gameplay Designer | Level Designer",
         "tags": ["Gameplay Design", "Level Design"],
         "genre": "Escape room puzzle",
-        "blurb": "Escape room puzzle game; focused on improving player guidance through level flow and "
-                 "lighting.",
+        "blurb": "A supernatural escape room where light and level flow guide players from 1 puzzle to "
+                 "the next.",
         "stats": [
             ("Team size", "9"),
             ("Engine", "Unreal Engine 5.2"),
@@ -384,6 +391,8 @@ PROJECTS = [
         ],
         "links": [],
         "hero_ph": "Unpuzzled Business room screenshot",
+        "hero": {"img": "img/unpuzzled-business/ghost-sight.webp",
+                 "alt": "A dark, gray kitchen where a locked chest is outlined in teal and a jar sits inside a red dome, with a subtitle from the Game Master"},
         "overview": [
             "Unpuzzled Business is a supernatural-themed escape room puzzle game developed by a team of nine.",
             "I served as both gameplay and level designer, while also leading the project as creative director.",
@@ -392,10 +401,11 @@ PROJECTS = [
         ],
         "history_title": "My Work",
         "history": [
-            "Created puzzle flowcharts to streamline development",
-            "Designed and implemented core puzzle mechanics",
-            "Conducted user testing to refine player guidance",
-            "Implemented lighting and environmental story",
+            "Led the project as creative director, turning a vague inherited concept into a playable game",
+            "Mapped every puzzle step in a flowchart for the whole team",
+            "Designed and implemented the core puzzle mechanics",
+            "Ran user tests to refine player guidance",
+            "Built the lighting and environmental story",
         ],
         "sections": [
             ("Puzzle Flowchart", [
@@ -513,7 +523,9 @@ DESIGN_LOG = {
               "It relies on what players already know: click the mouse, try WASD or arrow keys",
               "The only thing left to learn is combining the two"],
              ["In our few playtest rounds, no one got stuck"],
-             "A crash site that doubles as a practice range"),
+             "A crash site that doubles as a practice range",
+             {"media": [("crash-site.webp", "The crash site: the player floats above a crashed ship, aiming the shotgun at a stone wall on the left",
+                         [(49.4, 51.0, 12, 14, "Shooting left pushes the player right")])]}),
             ("BOSS FIGHT", "Boss fight clip",
              ["The jam theme, \"It's Not What It Seems\", called for a twist players wouldn't expect",
               "Turning platforming into action usually means new controls to learn, right at the climax"],
@@ -601,7 +613,9 @@ DESIGN_LOG = {
               "Framed each clue as a point of interest, using composition from my photography hobby"],
              ["The last clue connects the rest: 1 glowing tree is the source of the experiment, the overgrowth "
               "and the search"],
-             "Effects first, cause last"),
+             "Effects first, cause last",
+             {"media": [("lab.webp", "The lab seen from the overhang: control consoles on the left and a bright glass room with potted plants on the right",
+                         [(64.7, 75.8, 34.6, 33.6, "A miniature of the enclosure: plants under screens bright enough to act as a sun")])]}),
             ("LEVEL FLOW", "Level blueprint or route map",
              ["A linear route through a facility can feel like 1 corridor after another",
               "Midway, the player returns to the starting house, which could feel like lost progress"],
@@ -609,14 +623,20 @@ DESIGN_LOG = {
               "Leading lines show the way: the main road outside, pipes toward the exit in the lab",
               "A zombie chase ends in a portal home, where a keycard now opens a locked door"],
              ["The route shifts from exploring to escaping to searching, and the return moves the story forward"],
-             "Tight spaces, big reveals"),
+             "Tight spaces, big reveals",
+             # drawn by _build/diagrams.py from Nat's walkthrough
+             {"media": [("route.webp", "Route: house, behind the walls, airlock, lab, corridor, overgrown enclosure, a chase through a portal, "
+                         "back to the house for the keycard, control room, tunnel, and the clearing as the final reveal. "
+                         "Tight spaces come right before each reveal")]}),
             ("LIGHT AND GROWTH", "Overgrown enclosure or the tree in the clearing",
              ["The neighborhood, lab and dig site look nothing alike, but must read as 1 story"],
              ["Unnatural light runs through all of it: the screens in the sky, the lab's miniature sun, the tree",
               "Plants build up along the way: a few in the lab, more in the corridor, then a whole enclosure overrun",
               "The last tunnel repeats that build-up, closing in until the clearing opens around the tree"],
              ["Both threads end at the tree, so the final image answers the mystery without a word"],
-             "2 visual threads, 1 source"),
+             "2 visual threads, 1 source",
+             {"media": [("clearing.webp", "The final clearing: dark plants close in on both sides around a glowing white Christmas tree",
+                         [(47.6, 52.5, 18, 52, "The tree gives off the same unnatural light seen since the start")])]}),
         ],
         "retrospective": "I polished the lighting and decoration too early, which left the core spaces rushed at "
                          "the end of the 3 weeks. I learned to finish the spaces that carry the story first, "
@@ -642,21 +662,34 @@ DESIGN_LOG = {
         "highlights": [
             ("PUZZLE FLOW", "Puzzle flowchart",
              ["The team inherited a vague concept from a former member",
-              "Every role was waiting on someone else"],
-             ["Mapped every puzzle step into a single flowchart: theme, mechanics, items and event triggers"],
-             ["Art, programming and design could work in parallel, clearing most bottlenecks"]),
-            ("PLAYER GUIDANCE", "Before / after guidance comparison",
-             ["Playtesters couldn't read the puzzles",
-              "The diegetic design was hiding how the mechanics worked"],
-             ["Ran playtests focused on guidance",
-              "Added leading lines, adjusted lighting and simplified some puzzle elements"],
-             ["Puzzles read clearly without breaking immersion"]),
-            ("LIGHTING BUDGET", "Lighting guideline page or lit room",
-             ["Heavy volumetric and movable lights added for guidance started hurting performance"],
-             ["Wrote a lighting guideline per room with the programmers",
-              "Optimized lights in-engine"],
-             ["[ result: performance or guidance outcome ]"]),
+              "With no shared plan, roles kept waiting on each other"],
+             ["Mapped every puzzle step into 1 flowchart: theme, mechanics, items and event triggers",
+              "Each step points to the next, so the chart doubles as the player's path"],
+             ["All roles could work in parallel, which cleared many of the bottlenecks"],
+             "1 flowchart for the whole team",
+             # drawn by _build/diagrams.py, simplified from the original board
+             {"media": [("foyer-flow.webp", "Puzzle flow of the foyer, the tutorial area: a paper note teaches interacting, the amulet teaches "
+                         "crouching, Ghost Sight reveals the clue, the vase hides the key, and the key opens the door to the living room")]}),
+            ("PLAYER GUIDANCE", "Puzzle room lit to guide the player",
+             ["Our first playable showed that players couldn't read the puzzles",
+              "The diegetic design kept them immersed, but hid how the mechanics worked"],
+             ["Ran playtests focused on guidance to find where players got lost",
+              "Used lighting and leading lines instead of instructions, so the guidance stays in the world",
+              "Simplified the puzzle elements that stayed unclear"],
+             ["Puzzles became easier to read without breaking immersion"],
+             "Guiding players without breaking immersion",
+             {"media": [("guidance.webp", "A puzzle in development: 3 desk lamps in front of a lit shelf, a red line running from the shelf to a "
+                         "screen, and a key on the screen")]}),
+            ("LIGHTING BUDGET", "Lit room with the GPU profiler open",
+             ["The volumetric and movable lights that guided players started to hurt performance",
+              "Removing them would bring the guidance problem back"],
+             ["Worked with the programmers to find the limits",
+              "Wrote a lighting guideline that sets those limits for each room",
+              "Helped optimize the lights in Unreal"],
+             ["Each room had a clear limit, so lights were placed where they guide the player most"],
+             "Keeping the guidance, cutting the cost",
+             {"media": [("gpu-profile.webp", "The living room with Unreal's GPU profiler open, listing the render cost of each effect",
+                         [(24, 37, 42, 30, "Unreal's GPU profiler: volumetric fog and shadows cost the most")])]}),
         ],
     },
 }
-RETRO_PLACEHOLDER = "[ 1–2 lines: what I learned / what I'd do next ]"

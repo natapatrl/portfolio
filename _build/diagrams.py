@@ -1,6 +1,7 @@
-"""Draws the Peritoneum diagrams (boss attacks, room flow) in the site's style.
-Simplified from the original FigJam boards. Run: python3 _build/diagrams.py <folder with @fontsource fonts>
-Writes 1600 x 900 PNGs to _media/peritoneum and .webp + -sm.webp to assets/img/peritoneum."""
+"""Draws the diagrams (Peritoneum boss attacks and room flow, Biotech Lab route, Unpuzzled Business
+foyer flow) in the site's style. Simplified from the original boards; the Biotech Lab route follows
+Nat's own walkthrough. Run: python3 _build/diagrams.py <folder with @fontsource fonts> [diagram names]
+Writes 1600 x 900 PNGs to _media/<project> and .webp + -sm.webp to assets/img/<project>."""
 import base64, pathlib, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -78,17 +79,50 @@ for (a, b, *_), (c, d, *_) in zip(rooms, rooms[1:]):
     else:
         flow += wire(f"M{X[a] + W / 2} {Y[b] + RH}V{Y[d] - 6}")
 
+# --- Biotech Lab route: tight spaces (lavender) open into reveals (mint). A snake, read like the Peritoneum board
+def snake(cells, x0, y0, w, h, gx, gy):
+    """cells: (col, row, title, sub, colour, solid) in walking order, joined by arrows."""
+    out = "".join(node(x0 + c * (w + gx), y0 + r * (h + gy), w, h, t, s, col, sol) for c, r, t, s, col, sol in cells)
+    for (a, b, *_), (c, d, *_) in zip(cells, cells[1:]):
+        xa, ya, xc, yd = x0 + a * (w + gx), y0 + b * (h + gy), x0 + c * (w + gx), y0 + d * (h + gy)
+        if b == d:
+            out += wire(f"M{xa + w} {ya + h / 2}H{xc - 6}" if c > a else f"M{xa} {ya + h / 2}H{xc + w + 6}")
+        else:
+            out += wire(f"M{xa + w / 2} {ya + h}V{yd - 6}")
+    return out
+
+
+route = snake([(0, 0, "HOUSE", "start", LINE, False), (1, 0, "BEHIND|THE WALLS", "tight", LAV, False),
+               (2, 0, "AIRLOCK", "tight", LAV, False), (3, 0, "LAB", "reveal", MINT, False),
+               (3, 1, "CORRIDOR", "tight", LAV, False), (2, 1, "OVERGROWN|ENCLOSURE", "reveal", MINT, False),
+               (1, 1, "PORTAL", "chase", LINE, False), (0, 1, "HOUSE", "find the keycard", LINE, False),
+               (0, 2, "CONTROL|ROOM", "first real view", LINE, False), (1, 2, "TUNNEL", "tight", LAV, False),
+               (2, 2, "CLEARING", "final reveal", MINT, True)], 40, 50, 335, 220, 60, 70)
+
+# --- Unpuzzled Business foyer: each puzzle step teaches 1 thing and points to the next
+foyer = ('<text class="m s" x="50" y="80">FOYER / TUTORIAL AREA</text>'
+         + snake([(0, 0, "PAPER NOTE", "learn to interact", LAV, False), (1, 0, "AMULET", "learn to crouch", LAV, False),
+                  (2, 0, "GHOST SIGHT", "reveals the clue", MINT, False), (2, 1, "VASE", "hides the key", LAV, False),
+                  (1, 1, "KEY", "found under the vase", LAV, False), (0, 1, "DOOR", "to the living room", HEAD, True)],
+                 50, 170, 440, 270, 90, 100))
+
+ALL = (("peritoneum", "boss-attacks", boss), ("peritoneum", "room-flow", flow),
+       ("biotech-lab", "route", route), ("unpuzzled-business", "foyer-flow", foyer))
+ONLY = sys.argv[2:]
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg = b.new_page(viewport={"width": 1600, "height": 900})
-    for name, body in (("boss-attacks", boss), ("room-flow", flow)):
+    for proj, name, body in ALL:
+        if ONLY and name not in ONLY:
+            continue
         pg.set_content(f"<style>{CSS}</style>{svg(body)}")
         pg.evaluate("document.fonts.ready")
         pg.wait_for_timeout(200)
-        png = ROOT / "_media/peritoneum" / f"{name}.png"
+        png = ROOT / "_media" / proj / f"{name}.png"
         pg.screenshot(path=str(png))
         im = Image.open(png).convert("RGB")
-        out = ROOT / "assets/img/peritoneum"
+        out = ROOT / "assets/img" / proj
         im.save(out / f"{name}.webp", quality=88, method=6)
         im.resize((480, 270), Image.LANCZOS).save(out / f"{name}-sm.webp", quality=85, method=6)
     b.close()

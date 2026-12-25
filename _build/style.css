@@ -631,9 +631,7 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
   padding: 1.1rem 1.2rem 1.3rem;
 }
 .chat-head { display: flex; align-items: center; gap: 0.9rem; padding-bottom: 1rem; margin-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
-.chat-head .avatar { width: 48px; }
-.chat-head .avatar .ph { padding: 0; font-size: 0; border-radius: 50%; border: 1px dashed var(--line-strong); }
-.chat-head .avatar .ph::before, .chat-head .avatar .ph::after { content: none; }
+.chat-head .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--lav, #d9bdf0); color: #1a1f3d; font: 600 1.35rem/1 var(--grot); }
 .chat-name { margin: 0; font: 500 var(--fs-caps-s) var(--grot); letter-spacing: 0.24em; text-transform: uppercase; }
 .chat-status { margin: 0; font: 400 var(--fs-micro) var(--mono); color: var(--mint); }
 .chat-status::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); margin-right: 0.45rem; vertical-align: 1px; }

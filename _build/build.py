@@ -7,9 +7,12 @@ import re
 import json
 import os
 import random
+import shutil
 from html import escape as e
 
-from content import SITE, HOME, ABOUT, CONTACT, PROJECTS, DESIGN_LOG, RETRO_PLACEHOLDER
+from content import SITE, HOME, ABOUT, CONTACT, PROJECTS as ALL_PROJECTS, DESIGN_LOG
+
+PROJECTS = [pr for pr in ALL_PROJECTS if not pr.get("hidden")]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700"
@@ -153,11 +156,11 @@ def spec_strip(pr):
 
 
 def cover_thumb(pr, p):
-    """Small cover for project lists and cards: the trailer poster's small copy when the project has one."""
-    tr = pr.get("trailer")
-    if not tr:
+    """Small cover for project lists and cards: the small copy of the trailer poster or main picture."""
+    img = pr["trailer"]["poster"] if pr.get("trailer") else pr.get("hero", {}).get("img")
+    if not img:
         return placeholder(pr['hero_ph'], None, '16/9', decorative=True)
-    src = tr["poster"].rsplit(".", 1)[0] + "-sm.webp"
+    src = img.rsplit(".", 1)[0] + "-sm.webp"
     return (f'<figure class="frame" aria-hidden="true"><div class="ph has-media"><img src="{p}assets/{e(src)}" alt="" '
             f'width="480" height="270" loading="lazy" decoding="async"></div></figure>')
 
@@ -328,7 +331,7 @@ def build_about():
   <div class="window chat-window"><div class="window-bar"><span class="window-title">MESSAGES</span><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="chat" data-chat>
     <div class="chat-head">
-      {placeholder('avatar', None, '1/1', 'avatar')}
+      <span class="avatar" aria-hidden="true">N</span>
       <div><p class="chat-name">Nat</p><p class="chat-status">online</p></div>
     </div>
     <div class="chat-log" aria-live="polite">{fallback}</div>
@@ -500,6 +503,18 @@ def trailer(tr, caption, base):
             f'<figcaption>{e(caption)}</figcaption></figure>')
 
 
+def hero_media(pr, p):
+    """Main picture in PROJECT FILE: trailer, still, or a labeled placeholder."""
+    if pr.get("trailer"):
+        return trailer(pr["trailer"], "FIG. 00 / " + pr["trailer"]["label"], p + "assets/")
+    cap = "FIG. 00 / " + pr["title"]
+    if pr.get("hero"):
+        h = pr["hero"]
+        return (f'<figure class="frame hero-ph"><div class="ph has-media"><img src="{p}assets/{e(h["img"])}" alt="{e(h["alt"])}" '
+                f'width="1600" height="900" decoding="async"></div><figcaption>{e(cap)}</figcaption></figure>')
+    return placeholder(pr["hero_ph"], cap, "16/9", "hero-ph")
+
+
 def feat_media(f, p):
     """Home page Latest window: the trailer poster when there is one."""
     if f.get("trailer"):
@@ -547,13 +562,14 @@ def design_log(pr):
         marked = bool(fig.get("marks"))
         tabs.append((f"{k + 1:02d} {t}", f'<div class="hl-grid">{hl_figure(img, f"FIG. {k + 1:02d} / {cap_title(t)}", fig, base)}'
                      f'<div>{pdr(prob, dec, res, False)}</div></div>'))
-    # the lesson always uses the same label + text style as the highlight tabs, with or without a picture
-    retro = (f'<dl class="pdr"><div><dt><b>01</b>LESSON</dt>'
-             f'<dd>{tidy(log.get("retrospective", RETRO_PLACEHOLDER))}</dd></div></dl>')
-    if log.get("retro_fig"):
-        retro = (f'<div class="hl-grid">{hl_figure("Retrospective", f"FIG. {len(hls) + 1:02d} / Retrospective", log["retro_fig"], base)}'
-                 f'<div>{retro}</div></div>')
-    tabs.append(("RETROSPECTIVE", retro))
+    # the lesson always uses the same label + text style as the highlight tabs, with or without a picture;
+    # a project without a written lesson has no Retrospective tab
+    if log.get("retrospective"):
+        retro = f'<dl class="pdr"><div><dt><b>01</b>LESSON</dt><dd>{tidy(log["retrospective"])}</dd></div></dl>'
+        if log.get("retro_fig"):
+            retro = (f'<div class="hl-grid">{hl_figure("Retrospective", f"FIG. {len(hls) + 1:02d} / Retrospective", log["retro_fig"], base)}'
+                     f'<div>{retro}</div></div>')
+        tabs.append(("RETROSPECTIVE", retro))
     n = len(tabs)
     tl = "".join(
         f'<button type="button" class="dl-tab" role="tab" id="dl-t{i}" aria-controls="dl-p{i}" '
@@ -619,7 +635,7 @@ def build_project(i, pr):
   {window("PROJECT FILE", f"""
     <div class="file-grid">
       <div class="file-main">
-        {trailer(pr['trailer'], 'FIG. 00 / ' + pr['trailer']['label'], p + 'assets/') if pr.get('trailer') else placeholder(pr['hero_ph'], 'FIG. 00 / ' + pr['title'], '16/9', 'hero-ph')}
+        {hero_media(pr, p)}
         <p class="file-pitch">{e(pr['blurb'])}</p>
         {f'<p class="file-plays">{e(pr["plays"])}</p>' if pr.get('plays') else ''}
       </div>
@@ -763,6 +779,9 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_assets()
+    for pr in ALL_PROJECTS:      # take down pages of hidden projects
+        if pr.get("hidden"):
+            shutil.rmtree(os.path.join(ROOT, "projects", pr["slug"]), ignore_errors=True)
     build_home()
     build_about()
     build_projects()
