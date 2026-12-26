@@ -399,22 +399,66 @@
   });
   syncClips();
 
-  // ---------- Covers: play the short loop on mouse hover or keyboard focus ----------
-  // The still picture stays on touch screens and with reduced motion. Leaving stops and rewinds it.
-  if (!still) document.querySelectorAll(".cover-clip").forEach(function (v) {
-    var host = v.closest(".mission, .card, .featured .window"), hover = false, focus = false;
-    if (!host) return;
-    v.muted = true;
-    function sync() {
-      if (hover || focus) { if (v.paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } }
-      else { v.classList.remove("playing"); v.pause(); if (v.readyState) v.currentTime = 0; }
+  // ---------- Covers: each clip plays once when it scrolls into view, then the still comes back ----------
+  // One at a time, top to bottom, after the Home portrait has finished. Mouse hover or keyboard focus replays
+  // it in a loop. Every clip must stay under 5 s, so none needs a pause button (WCAG 2.2.2). With reduced
+  // motion only the still shows; with data saver on nothing plays by itself.
+  if (!still) (function () {
+    var covers = [], auto = null, wait = 0, born = Date.now();
+    var saver = navigator.connection && navigator.connection.saveData;
+    document.querySelectorAll(".cover-clip").forEach(function (v) {
+      var host = v.closest(".mission, .card, .featured .window");
+      if (!host) return;
+      var c = { v: v, seen: false, done: false, hover: false, focus: false, on: false, guard: 0 };
+      covers.push(c);
+      v.muted = true;
+      v.addEventListener("playing", function () { clearTimeout(c.guard); if (c.on) v.classList.add("playing"); });
+      v.addEventListener("ended", function () { finish(c); });
+      host.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") { c.hover = true; held(c); } });
+      host.addEventListener("pointerleave", function () { if (c.hover) { c.hover = false; held(c); } });
+      host.addEventListener("focusin", function (ev) { c.focus = ev.target.matches(":focus-visible"); if (c.focus) held(c); });
+      host.addEventListener("focusout", function () { if (c.focus) { c.focus = false; held(c); } });
+    });
+    function start(c) {
+      if (c.on) return;
+      c.on = true;
+      if (c.v.currentTime) c.v.currentTime = 0;
+      var r = c.v.play();
+      if (r && r.catch) r.catch(function () { if (c.on && c.v.paused) finish(c); });   // autoplay not allowed: keep the still
+      c.guard = setTimeout(function () { if (c === auto) finish(c); }, 8000);           // too slow to load: let the next one go
     }
-    v.addEventListener("playing", function () { if (hover || focus) v.classList.add("playing"); });
-    host.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") { hover = true; sync(); } });
-    host.addEventListener("pointerleave", function () { hover = false; sync(); });
-    host.addEventListener("focusin", function (ev) { focus = ev.target.matches(":focus-visible"); sync(); });
-    host.addEventListener("focusout", function () { focus = false; sync(); });
-  });
+    function stop(c) { c.on = false; clearTimeout(c.guard); c.v.classList.remove("playing"); c.v.pause(); }
+    function finish(c) { stop(c); c.done = true; if (c === auto) auto = null; next(); }
+    function held(c) {                       // hover or focus came or went
+      if (c.hover || c.focus) {
+        if (auto && auto !== c) { stop(auto); auto = null; }
+        if (auto === c) auto = null;
+        c.done = true; c.v.loop = true; start(c);
+      } else { c.v.loop = false; stop(c); next(); }
+    }
+    function busy() {                        // the Home portrait is still playing on screen
+      var pf = document.querySelector(".pt-wait");
+      return pf && Date.now() - born < 8000 && pf.getBoundingClientRect().bottom > 150;
+    }
+    function next() { clearTimeout(wait); wait = setTimeout(pick, 350); }
+    function pick() {
+      if (auto || covers.some(function (c) { return c.on; })) return;
+      var c = covers.filter(function (c) { return c.seen && !c.done; })[0];
+      if (!c) return;
+      if (busy()) { next(); return; }
+      auto = c; c.v.loop = false; start(c);
+    }
+    if (saver || !("IntersectionObserver" in window)) return;
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var c = covers.filter(function (x) { return x.v === en.target; })[0];
+        c.seen = en.intersectionRatio >= .6;
+        if (!c.seen && c === auto) { stop(c); auto = null; }     // scrolled away: plays when it is back
+      });
+      next();
+    }, { threshold: [0, .6] });
+    covers.forEach(function (c) { cio.observe(c.v); });
+  })();
 
   // ---------- Trailer: load the YouTube player only when asked ----------
   document.querySelectorAll("a.yt[data-yt]").forEach(function (a) {

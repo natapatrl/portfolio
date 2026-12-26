@@ -165,10 +165,10 @@ def spec_strip(pr):
 
 
 def cover_clip(pr, p):
-    """Muted loop on top of a cover. Nothing downloads until site.js plays it (hover or keyboard focus)."""
+    """Muted loop on top of a cover. Nothing downloads until site.js plays it (once in view, again on hover)."""
     if not pr.get("cover_clip"):
         return ""
-    return (f'<video class="cover-clip" src="{p}assets/{e(pr["cover_clip"])}" muted loop playsinline preload="none" '
+    return (f'<video class="cover-clip" src="{p}assets/{e(pr["cover_clip"])}" muted playsinline preload="none" '
             f'tabindex="-1" aria-hidden="true"></video>')
 
 
