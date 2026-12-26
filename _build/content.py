@@ -128,6 +128,7 @@ CONTACT = {
 # Order here = order on the site. The first project is the featured one on the home page.
 # "hidden": True leaves a project off the whole site (its text stays here for later).
 # "hero": {"img", "alt"} = the main picture when there is no trailer; also the cover in lists.
+#   Add "clip" and "clip_alt" to play a muted loop on the project page instead ("img" stays the cover).
 PROJECTS = [
     {
         "slug": "anonymized",
@@ -393,7 +394,10 @@ PROJECTS = [
         "links": [],
         "hero_ph": "Unpuzzled Business room screenshot",
         "hero": {"img": "img/unpuzzled-business/ghost-sight.webp",
-                 "alt": "A dark, gray kitchen where a locked chest is outlined in teal and a jar sits inside a red dome, with a subtitle from the Game Master"},
+                 "alt": "A dark, gray kitchen where a locked chest is outlined in teal and a jar sits inside a red dome, with a subtitle from the Game Master",
+                 "clip": "img/unpuzzled-business/demo.mp4",
+                 "clip_alt": "Gameplay clip without sound: Ghost Sight turns the kitchen gray and outlines objects in teal, a ghostly orb "
+                             "finds the living room key, and the player lights up the dark living room"},
         "overview": [
             "Unpuzzled Business is a supernatural-themed escape room puzzle game developed by a team of nine.",
             "I served as both gameplay and level designer, while also leading the project as creative director.",
@@ -669,8 +673,13 @@ DESIGN_LOG = {
               "Each step points to the next, so the chart doubles as the player's path"],
              ["All roles could work in parallel, which cleared many of the bottlenecks"],
              "One flowchart for the whole team",
-             # drawn by _build/diagrams.py, simplified from the original board
-             {"media": [("foyer-flow.webp", "Puzzle flow of the foyer, the tutorial area: a paper note teaches interacting, the amulet teaches "
+             # FOYER is drawn by _build/diagrams.py, simplified from the original board
+             {"switch": ("FULL BOARD", "FOYER"),
+              "media": [("board-full.webp", "The original flowchart: 3 boards for the foyer, living room and kitchen, each a long chain of connected "
+                         "steps with its theme, items and special mechanics listed beside it",
+                         [(8.2, 16.5, 14, 15, "Theme, items and mechanics, listed beside each area"),
+                          (18.9, 6.1, 7.6, 6.6, "Purple marks event triggers, green marks on-screen text")]),
+                        ("foyer-flow.webp", "Puzzle flow of the foyer, the tutorial area: a paper note teaches interacting, the amulet teaches "
                          "crouching, Ghost Sight reveals the clue, the vase hides the key, and the key opens the door to the living room")]}),
             ("PLAYER GUIDANCE", "Puzzle room lit to guide the player",
              ["Our first playable showed that players couldn't read the puzzles",
@@ -680,7 +689,11 @@ DESIGN_LOG = {
               "Simplified the puzzle elements that stayed unclear"],
              ["Puzzles became easier to read without breaking immersion"],
              "Guiding players without breaking immersion",
-             {"media": [("guidance.webp", "A puzzle in development: 3 desk lamps in front of a lit shelf, a red line running from the shelf to a "
+             {"switch": ("TEST MAP", "PUZZLE ROOM"),
+              "media": [("ghost-sight-test.mp4", "Clip of a test map: Ghost Sight turns the world gray, lights up 2 rockets, a wire and a box in teal, "
+                         "and trails of light lead toward them",
+                         [([(30.8, 46), (48.4, 45)], "Ghost Sight lights up what the ghost can possess, and trails of light lead there")]),
+                        ("guidance.webp", "A puzzle in development: 3 desk lamps in front of a lit shelf, a red line running from the shelf to a "
                          "screen, and a key on the screen")]}),
             ("LIGHTING BUDGET", "Lit room with the GPU profiler open",
              ["The volumetric and movable lights that guided players started to hurt performance",

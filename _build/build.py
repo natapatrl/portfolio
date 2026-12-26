@@ -88,7 +88,7 @@ def page(rel_out, title, desc, body, active=None, p=None):
 <header class="site-header">
   <a class="brand" href="{home}" aria-label="Natapatr Lorsathian, home">
     {nl_logo(inline=True)}
-    <span class="brand-text"><span class="brand-name">NATAPATR LORSATHIAN</span><span class="brand-role">game designer</span></span>
+    <span class="brand-text"><span class="brand-name">NATAPATR LORSATHIAN</span><span class="brand-role">GAME DESIGNER</span></span>
   </a>
   <nav class="site-nav" aria-label="Main">{nav}</nav>
   <div class="read" aria-hidden="true"><span class="read-label">SCROLL</span><span class="read-cells"></span><span class="read-pct">0%</span></div>
@@ -129,10 +129,11 @@ def tag_chips(tags, full=False, label=None, link=None):
         cls, icon = TAG_STYLE.get(t, ("", []))
         px = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y, r in enumerate(icon) for x, ch in enumerate(r) if ch == "X")
         svg = f'<svg viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges">{px}</svg>' if px else ""
-        text = e(t if full else t.replace(" Design", ""))
+        short = e(t.replace(" Design", ""))
+        text = f'<span>{short}<span class="long"> Design</span></span>' if full else short   # phones drop "Design"
         if link is not None:
             out += (f'<{item}><a class="chip chip-link {cls}" href="{link}projects/#{cls[2:]}" '
-                    f'aria-label="{text} projects">{svg}{text}</a></{item}>')
+                    f'aria-label="{e(t)} projects">{svg}{text}</a></{item}>')
         else:
             out += f'<{item} class="chip {cls}">{svg}{text}</{item}>'
     if label:
@@ -253,16 +254,22 @@ def build_home():
     f = PROJECTS[0]
     links = ext_link(*f["links"][0])                                          # Steam only on home
     tools = "".join(f'<li class="chip t-tool">{e(t)}</li>' for t in HOME["tools"])
+    # Dialogue box: the name sits in the top edge and the bio is the spoken line. The portrait is a small
+    # screen where site.js draws a snake that ends up as the logo's foot and eyes (decorative).
+    profile = f"""<div class="pf"><div class="sn-screen" data-snake aria-hidden="true"><canvas></canvas></div>
+      <div class="pf-right">
+        <div class="pf-say">
+          <div class="pf-tag"><h1 class="hero-intro">{e(HOME['player'])}<span class="sr-only">, game designer</span><span class="cursor" aria-hidden="true">_</span></h1></div>
+          <p class="hero-bio">{e(HOME['bio'])}</p>
+        </div>
+        <div class="pf-row">
+          <div><p class="hud-label" aria-hidden="true">{e(HOME['class_label'])}</p><div class="class-chips">{tag_chips(HOME['classes'], full=True, label="Disciplines", link=p)}</div></div>
+          <div><p class="hud-label" aria-hidden="true">{e(HOME['loadout_label'])}</p><ul class="chips tools" aria-label="Tools I work in">{tools}</ul></div>
+        </div>
+      </div></div>"""
     body = f"""
 <section class="hero wrap">
-  {window(HOME['profile_title'], f"""
-      <p class="hud-label" aria-hidden="true"><span class="hud-text">{e(HOME['player_label'])}</span></p>
-      <h1 class="hero-intro out">{e(HOME['player'])}<span class="sr-only">, game designer</span><span class="cursor" aria-hidden="true">_</span></h1>
-      <p class="hero-bio out">{e(HOME['bio'])}</p>
-      <p class="hud-label" aria-hidden="true"><span class="hud-text">{e(HOME['class_label'])}</span></p>
-      <div class="out class-chips">{tag_chips(HOME['classes'], full=True, label="Disciplines", link=p)}</div>
-      <p class="hud-label" aria-hidden="true"><span class="hud-text">{e(HOME['loadout_label'])}</span></p>
-      <ul class="chips tools out" aria-label="Tools I work in">{tools}</ul>""", attrs=' data-console')}
+  {window(HOME['profile_title'], profile, cls="pf-win")}
 </section>
 
 <a class="scroll-cue" href="#quest" tabindex="-1" aria-hidden="true"><span>SCROLL</span><svg viewBox="0 0 5 3" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/></svg></a>
@@ -510,6 +517,9 @@ def hero_media(pr, p):
     cap = "FIG. 00 / " + pr["title"]
     if pr.get("hero"):
         h = pr["hero"]
+        if h.get("clip"):
+            return (f'<figure class="frame hero-ph hero-clip"><div class="ph has-media">{media_el(p + "assets/", h["clip"], h["clip_alt"])}</div>'
+                    f'<figcaption>{e(cap)}</figcaption></figure>')
         return (f'<figure class="frame hero-ph"><div class="ph has-media"><img src="{p}assets/{e(h["img"])}" alt="{e(h["alt"])}" '
                 f'width="1600" height="900" decoding="async"></div><figcaption>{e(cap)}</figcaption></figure>')
     return placeholder(pr["hero_ph"], cap, "16/9", "hero-ph")

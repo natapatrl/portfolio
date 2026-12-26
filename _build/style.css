@@ -84,7 +84,7 @@ h1, h2, h3 { font-family: var(--grot); font-weight: 500; line-height: 1.15; marg
 }
 @keyframes nl-blink { 0%, 60% { transform: scaleY(0.3); } 20%, 80%, 100% { transform: none; } }
 .brand-name { display: block; white-space: nowrap; font: 500 var(--fs-caps-l)/1.2 var(--grot); letter-spacing: 0.26em; }
-.brand-role { display: block; font: 400 var(--fs-label) var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-top: 0.25rem; }
+.brand-role { display: block; font: 500 var(--fs-caps-s) var(--grot); color: var(--muted); letter-spacing: 0.24em; margin-top: 0.25rem; }
 .brand:hover .brand-name { color: var(--mint); }
 .site-nav { display: flex; justify-content: center; gap: 0.4rem; }
 .site-nav a {
@@ -305,8 +305,6 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
 .window-body { padding: 1.5rem 1.6rem 1.6rem; }
 .hud-label { margin: 0; font: 400 var(--fs-label)/1.6 var(--mono); letter-spacing: 0.12em; color: var(--muted); }
 .hud-label::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--mint); margin-right: 0.7rem; vertical-align: 1px; }
-.hud-label + .out { margin-top: 0.35rem; }
-.out + .hud-label { margin-top: 1.3rem; }
 .hero-bio { margin: 0.45rem 0 0; font: 400 var(--fs-body)/1.5 var(--plex); color: var(--body); }
 .hero-intro { margin-bottom: 0; font-size: clamp(1.8rem, 4.4vw, 2.6rem); font-weight: 400; letter-spacing: 0.16em; line-height: 1.2; color: var(--mint); }
 .class-chips .chips { margin-top: 0; gap: 0.5rem; }
@@ -319,7 +317,7 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
 /* LOADOUT: the same tag shape as CLASS, in a neutral colour (not clickable) */
 .tools.chips { margin-top: 0.35rem; gap: 0.5rem; }
 .chip.t-tool { --c: #c9d0f0; font-size: var(--fs-label); padding: 0.42rem 0.8rem; }
-/* Home cursor: solid until the profile window finishes typing (site.js adds .go), then blinks
+/* Home cursor: solid until the bio finishes typing (site.js adds .go), then blinks
    3 times and drops to an idle glow on the same beat. Never blinks forever (WCAG 2.2.2). */
 .cursor { display: inline-block; color: var(--mint); }
 .cursor.go { animation: cursor-idle 3.4s forwards; }
@@ -331,9 +329,29 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
   64% { opacity: 1; animation-timing-function: step-end; }
   80%, 100% { opacity: .38; }
 }
-/* typed reveal (site.js); without JS everything is simply shown */
-.js .window.is-typing .hud-text, .js .window.is-typing .out, .js .window.is-typing .hud-label::before { visibility: hidden; }
-.js .window .shown, .js .window .hud-label.shown::before { visibility: visible !important; }
+/* PLAYER PROFILE: a dialogue box. The name sits in the box's top edge, the bio is the spoken line, and
+   the small screen beside it holds the snake (site.js), which rests as the logo's foot and eyes. */
+.pf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem; align-items: stretch; }
+.js .pf { grid-template-columns: 170px minmax(0, 1fr); }
+.sn-screen { display: none; width: 170px; height: 170px; align-self: center; border: 1px solid var(--line-strong); background: rgba(5, 9, 21, .6); }
+.js .sn-screen { display: block; }
+.sn-screen canvas { display: block; width: 100%; height: 100%; }
+.pf-right { display: grid; grid-template-rows: 1fr auto; gap: 1.2rem; }
+.pf-say { border: 1px solid var(--line-strong); border-top: 0; margin-top: .75rem; display: flex; flex-direction: column; }
+.pf-tag { display: flex; align-items: center; gap: .7rem; height: 0; }
+.pf-tag::before, .pf-tag::after { content: ""; height: 1px; background: var(--line-strong); }
+.pf-tag::before { width: 1rem; }
+.pf-tag::after { flex: 1; }
+.pf .hero-intro { font-size: 1.5rem; line-height: 1; }
+.pf .hero-bio { margin: auto 0; padding: 1.35rem 1.7rem 1.1rem; font-size: 1.3rem; color: var(--head); text-wrap: balance; }
+.pf-rest { visibility: hidden; }   /* the part of the line not typed yet: keeps its space */
+.pf-row { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; align-items: center; }
+.pf-row > div { display: flex; align-items: center; gap: .9rem; }
+.pf .chips { margin: 0; }
+/* CLASS tags light up as the snake eats their pixel */
+.sn-wait .class-chips .chip:not(.lit) { opacity: .4; }
+.class-chips .chip.lit { animation: sn-lit .4s steps(3, end); }
+@keyframes sn-lit { 0% { background: var(--c); color: var(--deep); } }
 .featured { padding-bottom: 2rem; }
 /* Home: "SCROLL" prompt, standing upright in the empty right-hand margin so it never covers content.
    Only on screens wide enough to have that margin (1240px+); hidden once the visitor scrolls (site.js
@@ -765,13 +783,29 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
   .read { display: none; }
   .site-header { grid-template-columns: 1fr; }
   .site-footer { padding-inline: 1rem; }
-  .hero { padding-top: 1.6rem; }
+  /* compact profile, so the featured project's name is on the first screen */
+  .hero { padding: 1.2rem 0 1.4rem; }
+  .js .pf, .pf { gap: .8rem 1rem; }
+  .js .pf { grid-template-columns: 74px minmax(0, 1fr); }
+  .sn-screen { width: 74px; height: 74px; }
+  .pf-right { display: contents; }
+  .pf-row { grid-column: 1 / -1; gap: .4rem; }
+  .pf-say { margin-top: .55rem; }
+  .pf-tag { gap: .45rem; }
+  .pf-tag::before { width: .5rem; }
+  .pf .hero-intro { font-size: 1.15rem; }
+  .pf .hero-bio { font-size: var(--fs-body-s); line-height: 1.4; padding: .7rem .8rem .4rem; }
+  .pf .long, .pf .hud-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pf .class-chips .chip, .pf .chip.t-tool { font-size: var(--fs-micro); padding: .34rem .55rem; }
+  .pf .chips { gap: .4rem; }
+  .featured-media figcaption { display: none; }
   /* project prev / next: All projects on its own line, then Prev · 01/06 · Next across */
   .proj-nav { flex-wrap: nowrap; gap: 1rem; }
   .proj-step { flex-wrap: nowrap; gap: 0.9rem; }
   .pn-full { display: none; }
   .pn-short { display: inline; }
   .window-body, .featured .window-body { padding: 1.2rem 1.1rem; }
+  .pf-win .window-body { padding: .9rem 1rem 1rem; }
   .cards { grid-template-columns: 1fr; }
   .bubble { max-width: 92%; }
   .mission { grid-template-columns: 1fr; gap: 0.7rem; padding-left: 0.8rem; }
@@ -807,3 +841,5 @@ ul.chips { list-style: none; padding: 0; margin-bottom: 0; }
 .yt-play svg { width: 1.6rem; height: 1.6rem; margin-left: .25rem; fill: var(--deep); }
 .hero-video .yt:hover .yt-play { transform: translate(-50%, -50%) scale(1.06); }
 .hero-video .yt:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+/* Main picture as a clip: same 16:9 box as a still */
+.hero-clip .ph { position: relative; aspect-ratio: 16 / 9; }
