@@ -164,6 +164,14 @@ def spec_strip(pr):
         f'<span><b>{e(k)}</b>{e(v)}</span>' for k, v in cells) + "</span>")
 
 
+def cover_clip(pr, p):
+    """Muted loop on top of a cover. Nothing downloads until site.js plays it (hover or keyboard focus)."""
+    if not pr.get("cover_clip"):
+        return ""
+    return (f'<video class="cover-clip" src="{p}assets/{e(pr["cover_clip"])}" muted loop playsinline preload="none" '
+            f'tabindex="-1" aria-hidden="true"></video>')
+
+
 def cover_thumb(pr, p):
     """Small cover for project lists and cards: the small copy of the trailer poster or main picture."""
     img = pr["trailer"]["poster"] if pr.get("trailer") else pr.get("hero", {}).get("img")
@@ -171,7 +179,7 @@ def cover_thumb(pr, p):
         return placeholder(pr['hero_ph'], None, '16/9', decorative=True)
     src = img.rsplit(".", 1)[0] + "-sm.webp"
     return (f'<figure class="frame" aria-hidden="true"><div class="ph has-media"><img src="{p}assets/{e(src)}" alt="" '
-            f'width="480" height="270" loading="lazy" decoding="async"></div></figure>')
+            f'width="480" height="270" loading="lazy" decoding="async">{cover_clip(pr, p)}</div></figure>')
 
 
 def mission_list(p, projects):
@@ -537,7 +545,7 @@ def feat_media(f, p):
     """Home page Latest window: the trailer poster when there is one."""
     if f.get("trailer"):
         return (f'<figure class="frame"><div class="ph has-media"><img src="{p}assets/{e(f["trailer"]["poster"])}" alt="" '
-                f'width="1600" height="900" decoding="async"></div><figcaption>FIG. 01 / {e(f["title"])}</figcaption></figure>')
+                f'width="1600" height="900" decoding="async">{cover_clip(f, p)}</div><figcaption>FIG. 01 / {e(f["title"])}</figcaption></figure>')
     return placeholder(f['hero_ph'], 'FIG. 01 / ' + f['title'])
 
 

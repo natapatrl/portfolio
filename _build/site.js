@@ -399,6 +399,23 @@
   });
   syncClips();
 
+  // ---------- Covers: play the short loop on mouse hover or keyboard focus ----------
+  // The still picture stays on touch screens and with reduced motion. Leaving stops and rewinds it.
+  if (!still) document.querySelectorAll(".cover-clip").forEach(function (v) {
+    var host = v.closest(".mission, .card, .featured .window"), hover = false, focus = false;
+    if (!host) return;
+    v.muted = true;
+    function sync() {
+      if (hover || focus) { if (v.paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } }
+      else { v.classList.remove("playing"); v.pause(); if (v.readyState) v.currentTime = 0; }
+    }
+    v.addEventListener("playing", function () { if (hover || focus) v.classList.add("playing"); });
+    host.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") { hover = true; sync(); } });
+    host.addEventListener("pointerleave", function () { hover = false; sync(); });
+    host.addEventListener("focusin", function (ev) { focus = ev.target.matches(":focus-visible"); sync(); });
+    host.addEventListener("focusout", function () { focus = false; sync(); });
+  });
+
   // ---------- Trailer: load the YouTube player only when asked ----------
   document.querySelectorAll("a.yt[data-yt]").forEach(function (a) {
     a.addEventListener("click", function (ev) {

@@ -130,9 +130,11 @@ CONTACT = {
 # "hidden": True leaves a project off the whole site (its text stays here for later).
 # "hero": {"img", "alt"} = the main picture when there is no trailer; also the cover in lists.
 #   Add "clip" and "clip_alt" to play a muted loop on the project page instead ("img" stays the cover).
+# "cover_clip" = short muted loop that plays over the cover on hover or keyboard focus (Home and Projects).
 PROJECTS = [
     {
         "slug": "anonymized",
+        "cover_clip": "img/anonymized/cover.mp4",
         "title": "Anonymized",
         "subtitle": "Global Game Jam → Steam release",
         "year": "2026",
@@ -190,6 +192,7 @@ PROJECTS = [
     },
     {
         "slug": "peritoneum",
+        "cover_clip": "img/peritoneum/cover.mp4",
         "title": "Peritoneum",
         "subtitle": "IndieCritical Summer Jam",
         "year": "2025",
@@ -232,6 +235,7 @@ PROJECTS = [
     },
     {
         "slug": "world-x-recipe",
+        "cover_clip": "img/world-x-recipe/cover.mp4",
         "title": "World X Recipe",
         "subtitle": "Global Game Jam",
         "year": "2025",
@@ -377,6 +381,7 @@ PROJECTS = [
     },
     {
         "slug": "unpuzzled-business",
+        "cover_clip": "img/unpuzzled-business/cover.mp4",
         "title": "Unpuzzled Business",
         "subtitle": "Escape Room Puzzle Game",
         "year": "2024",
