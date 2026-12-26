@@ -62,82 +62,111 @@
     cueCheck();
   }
 
-  // ---------- Home: the PLAYER PROFILE level ----------
-  // Acts out the bio: a tiny level is built block by block, then a player runs it, picks up 3 pixels (each
-  // lights up a CLASS tag) and raises the flag. About 4 s, once per visit; otherwise only the finished level.
+  // ---------- Home: the PLAYER PROFILE portrait ----------
+  // Nat from behind: headphones on, the black hoodie with the pixel-blue pattern worn as a cape, looking over a
+  // city at night. Windows come on, one of them odd (lavender); a viewfinder closes in on it and takes the
+  // photo, which lights up the CLASS tags. About 3 s, then it rests. Plays on the first visit and on reload;
+  // coming back to Home from another page shows the finished picture. 36 x 36 pixel art: 5 px a cell, 2 on phones.
   (function () {
-    var box = document.querySelector("[data-level]");
+    var box = document.querySelector("[data-portrait]");
     if (!box) return;
-    var seen = false;
+    var seen = false, nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
     try { seen = sessionStorage.getItem("introSeen") === "1"; sessionStorage.setItem("introSeen", "1"); } catch (err) {}
+    var inside = document.referrer.indexOf(location.origin + "/") === 0;
+    if (seen && nav.type !== "back_forward" && (nav.type === "reload" || !inside)) seen = false;
     var pf = box.closest(".pf"), cursor = pf.querySelector(".cursor"), line = pf.querySelector(".hero-bio");
     var chips = pf.querySelectorAll(".class-chips .chip"), cv = box.querySelector("canvas"), c = cv.getContext("2d");
     var phone = window.matchMedia("(max-width: 640px)");
-
-    // The level, on a 12 x 12 grid: [first column, last column, row]
-    var tiles = [];
-    [[0, 3, 10], [6, 9, 8], [0, 3, 5], [8, 11, 3]].forEach(function (p) { for (var x = p[0]; x <= p[1]; x++) tiles.push([x, p[2]]); });
-    // The run: [x from, y from, x to, y to, ms, jump height]
-    var run = [[1, 9, 3, 9, 200, 0], [3, 9, 6, 7, 420, 2.4], [6, 7, 7, 7, 110, 0], [7, 7, 3, 4, 420, 2.6], [3, 4, 1, 4, 200, 0],
-               [1, 4, 3, 4, 200, 0], [3, 4, 8, 2, 420, 2.2], [8, 2, 9, 2, 120, 0]];
-    var picks = [[4.5, 5.6, 410], [1, 4, 1350], [5.5, .8, 1760]], COLORS = ["#9ef5d6", "#d9bdf0", "#9dc4ff"];   // x, y, ms into the run
-    var TILE = 55, DROP = 130, BUILD = tiles.length * TILE + DROP + 120, RUN = run.reduce(function (a, r) { return a + r[4]; }, 0), FLAG = 240;
-    var END = BUILD + RUN + FLAG, W, U, dp;
-
-    function size() {
-      W = phone.matches ? 72 : 168; U = W / 12; dp = Math.max(1, window.devicePixelRatio || 1);
-      cv.width = cv.height = Math.round(W * dp); c.setTransform(dp, 0, 0, dp, 0, 0);
-    }
+    var N = 36, U, dp;
     var fix = function (v) { return Math.round(v * dp) / dp; };      // whole device pixels: sharp edges, no seams
-    function rect(x, y, w, h, color) {                               // in grid units
+    function size() {
+      U = phone.matches ? 2 : 5; dp = Math.max(1, window.devicePixelRatio || 1);
+      cv.width = cv.height = Math.round(N * U * dp); c.setTransform(dp, 0, 0, dp, 0, 0);
+    }
+    function px(x, y, w, h, color) {
       c.fillStyle = color;
-      var x1 = fix(x * U), y1 = fix(y * U), x2 = fix((x + w) * U), y2 = fix((y + h) * U);
-      if (x2 > x1 && y2 > y1) c.fillRect(x1, y1, x2 - x1, y2 - y1);
-    }
-    function playerAt(ms) {
-      for (var k = 0; k < run.length; k++) {
-        var r = run[k];
-        if (ms < r[4] || k === run.length - 1) {
-          var p = Math.min(1, ms / r[4]);
-          return [r[0] + (r[2] - r[0]) * p, r[1] + (r[3] - r[1]) * p - 4 * r[5] * p * (1 - p), Math.sign(r[2] - r[0])];
-        }
-        ms -= r[4];
-      }
-    }
-    // t = ms since the start; END = the finished level. look: where the eyes point (-1..1).
-    function draw(t, look) {
-      c.clearRect(0, 0, W, W);
-      for (var x = 0; x < 12; x++) { rect(x + .3, 11.55, .4, .45, "#6f7bb5"); rect(x, 11.8, 1, .2, "#6f7bb5"); }     // spikes
-      tiles.forEach(function (b, i) {
-        var a = (t - i * TILE) / DROP;
-        if (a <= 0) return;
-        var y = b[1] - (1 - Math.min(1, a)) * 1.2;
-        rect(b[0], y, 1, 1, "#33417f"); rect(b[0], y, 1, .28, "#c9d0f0");
-      });
-      var ms = t - BUILD, up = Math.max(0, Math.min(1, (ms - RUN) / FLAG));
-      if (ms < 0 && t < tiles.length * TILE) return;
-      rect(10.7, .3, .22, 2.7, "#c9d0f0");                                              // flag: up once the level is done
-      rect(9.3, 1.9 - 1.6 * up, 1.4, .9, up === 1 ? "#d9bdf0" : "#7f6f9a");
-      picks.forEach(function (p, i) { if (ms < p[2]) rect(p[0] + .25, p[1] + .25, .5, .5, COLORS[i]); });
-      var at = playerAt(Math.max(0, ms)), px = Math.round(at[0] * 4) / 4, py = Math.round(at[1] * 4) / 4;
-      if (ms >= RUN) px = 8.1;                                                          // steps back to look at the flag
-      rect(px, py, 1, 1, "#a6f6da");
-      var ex = look ? look[0] * .1 : at[2] * .12, ey = look ? look[1] * .1 : 0;
-      rect(px + .24 + ex, py + .26 + ey, .17, .42, "#0b1438"); rect(px + .6 + ex, py + .26 + ey, .17, .42, "#0b1438");
+      var x1 = fix(x * U), y1 = fix(y * U);
+      c.fillRect(x1, y1, fix((x + w) * U) - x1, fix((y + h) * U) - y1);
     }
 
-    // Once finished, the eyes glance toward the mouse. Redrawn only when they move.
-    var done = false, look = [1, 0];
-    function rest() { done = true; draw(END, look); }
-    window.addEventListener("pointermove", function (ev) {
-      if (!done || reduce || ev.pointerType === "touch") return;
-      var r = cv.getBoundingClientRect(), dx = ev.clientX - r.left - 8.6 * U, dy = ev.clientY - r.top - 2.5 * U;
-      var to = [Math.abs(dx) < 14 ? 0 : Math.sign(dx), Math.abs(dy) < 14 ? 0 : Math.sign(dy)];
-      if (to[0] !== look[0] || to[1] !== look[1]) { look = to; rest(); }
-    }, { passive: true });
+    var SKY = [[0, "#0d1740"], [6, "#111d50"], [11, "#162763"], [16, "#1d357f"], [20, "#27469f"], [23, "#345cc0"]];
+    var STARS = [[3, 3], [9, 1], [16, 5], [21, 2], [33, 4], [2, 9]];
+    // buildings: x, top, width, color; windows sit on a 2-cell grid inside them
+    var CITY = [[13, 24, 9, "#1a2c70"], [0, 16, 5, "#111c4a"], [18, 19, 5, "#152256"], [23, 9, 9, "#101a45"], [32, 15, 4, "#152256"]];
+    var ODD = [28, 14], wins = [];
+    CITY.forEach(function (b) {
+      for (var y = b[1] + 2; y < 30; y += 3) for (var x = b[0] + 1; x < b[0] + b[2] - 1; x += 2) wins.push([x, y]);
+    });
+    wins.forEach(function (w, i) { w[2] = (i * 37) % 100; });        // the order they come on; about 2 in 3 do
+    // . empty  h hair  H hair, lit  a headband  p earcup  P its shadow  s skin  k hoodie  f hood lying on the back  e lit edge
+    var NAT = [
+      "......aaaaaa......",
+      "....aahhhhhhaa....",
+      "....hhhHHhhhhh....",
+      "...hhHHHhhhhhhh...",
+      "...hhHHhhhhhhhh...",
+      "..pphHhhhhhhhhpp..",
+      "..pPhhhhhhhhhhPp..",
+      "..pPhhhhhHhhhhPp..",
+      "..pphhhhhHhhhhpp..",
+      "....hhhhhhhhhh....",
+      ".....h.hhhh.h.....",
+      ".......ssss.......",
+      ".....effffffe.....",
+      "...ekffffffffke...",
+      "..ekkkffffffkkke..",
+      ".ekkkkkffffkkkkke.",
+      ".ekkkkkkkkkkkkkke.",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke",
+      "ekkkkkkkkkkkkkkkke"
+    ].map(function (row, y) {
+      // the hoodie's pixels: loose blocks near the shoulders, packed toward the hem
+      return row.split("").map(function (ch, x) {
+        if (ch !== "k" || y < 14) return ch;
+        var bx = x >> 1, by = y >> 1, big = (bx * 73 + by * 151 + bx * by * 37) % 100, one = (x * 59 + y * 97 + x * y * 23) % 100;
+        if (big > (y - 13) * 7 || one > 82) return ch;
+        return one < 26 ? "B" : one < 62 ? "b" : "d";
+      }).join("");
+    });
+    var INK = { h: "#1b1626", H: "#3d3450", a: "#7f8cc4", p: "#d5dcf7", P: "#7f8cc4", s: "#d9a884", k: "#05070f", f: "#141a33",
+                e: "#3b4f9c", d: "#15329a", b: "#2457ff", B: "#6f9bff" };
+    var WAKE = 800, NOTICE = 1000, AIM = 1500, SHOT = 2150, END = 3000;
+    function draw(t) {
+      SKY.forEach(function (s, i) { px(0, s[0], N, (SKY[i + 1] || [N])[0] - s[0], s[1]); });
+      STARS.forEach(function (s) { px(s[0], s[1], 1, 1, "#9fb0ea"); });
+      CITY.forEach(function (b) { px(b[0], b[1], b[2], N - b[1], b[3]); });
+      wins.forEach(function (w) {
+        var odd = w[0] === ODD[0] && w[1] === ODD[1];
+        px(w[0], w[1], 1, 2, odd && t >= NOTICE ? "#f0dcff" : !odd && w[2] < 66 && t >= w[2] / 66 * WAKE ? "#8ea6ee" : "#0f1a47");
+      });
+      if (t >= NOTICE) { px(ODD[0] - 1, ODD[1], 1, 2, "#7d63a8"); px(ODD[0] + 1, ODD[1], 1, 2, "#7d63a8"); }     // its glow
+      // viewfinder: closes in on the odd window in 4 steps, then stays
+      if (t >= AIM) {
+        var k = Math.min(3, Math.floor((t - AIM) / 130)), g = [6, 4, 3, 2][k], x1 = ODD[0] - 2 - g, y1 = ODD[1] - 2 - g, x2 = Math.min(N - 1, ODD[0] + 2 + g), y2 = ODD[1] + 3 + g;
+        if (t >= SHOT && t < SHOT + 130) px(x1 + 1, y1 + 1, x2 - x1 - 1, y2 - y1 - 1, "#ffffff");
+        [[x1, y1, 1, 1], [x2, y1, -1, 1], [x1, y2, 1, -1], [x2, y2, -1, -1]].forEach(function (q) {
+          px(q[2] > 0 ? q[0] : q[0] - 2, q[1], 3, 1, "#9ef5d6"); px(q[0], q[3] > 0 ? q[1] : q[1] - 2, 1, 3, "#9ef5d6");
+        });
+      }
+      // Nat: nods to the music, then holds still for the photo with the elbows up
+      var up = t >= AIM, nod = !up && Math.floor(t / 250) % 2 ? 1 : 0;
+      NAT.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) if (row[x] !== ".") px(2 + x, 11 + y + (y < 11 ? nod : 0), 1, 1, INK[row[x]]);
+      });
+      if (up) [[1, 26], [19, 26]].forEach(function (a) { px(a[0], a[1], 2, 4, INK.k); px(a[0], a[1] - 1, 2, 1, INK.e); px(a[0] < 9 ? a[0] : a[0] + 1, a[1] + 1, 1, 2, INK.b); });   // elbows
+    }
+
+    function rest() { draw(END); }
+    var done = false;
     window.addEventListener("resize", function () { size(); if (done) rest(); });
     size();
-    if (reduce || seen) { rest(); if (!reduce) cursor.classList.add("go"); return; }
+    if (reduce || seen) { done = true; rest(); if (!reduce) cursor.classList.add("go"); return; }
 
     var full = line.textContent;
     function say(n) {
@@ -146,16 +175,16 @@
       var r = document.createElement("span"); r.className = "pf-rest"; r.textContent = full.slice(n); line.append(r);
     }
     function type(n) { say(n); if (n < full.length) setTimeout(function () { type(n + 1); }, 24); }
-    pf.classList.add("lv-wait"); say(0);
+    pf.classList.add("pt-wait"); say(0);
     var t = 0, last = 0, got = 0;
     function frame(now) {
       t += Math.min(50, now - (last || now)); last = now;
-      while (got < 3 && t - BUILD >= picks[got][2]) { if (chips[got]) chips[got].classList.add("lit"); got++; }
-      if (t >= END) { pf.classList.remove("lv-wait"); rest(); return; }
-      draw(t, null);
+      while (got < 3 && t >= SHOT + 60 + got * 110) { if (chips[got]) chips[got].classList.add("lit"); got++; }
+      if (t >= END) { done = true; pf.classList.remove("pt-wait"); rest(); return; }
+      draw(t);
       requestAnimationFrame(frame);
     }
-    draw(0, null);
+    draw(0);
     setTimeout(function () { type(0); requestAnimationFrame(frame); }, 300);
   })();
 

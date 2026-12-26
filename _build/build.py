@@ -102,7 +102,7 @@ def page(rel_out, title, desc, body, active=None, p=None):
     {ext_link('LinkedIn', SITE['linkedin'])}
     {ext_link('itch.io', SITE['itch'])}
   </div>
-  <p class="footer-note"><span>&copy; {SITE['published']} {SITE['name']}.</span> <span>Games shown &copy; their respective owners.</span></p>
+  <p class="footer-note">&copy; {SITE['published']} {SITE['name']}</p>
 </footer>
 <script src="{p}assets/site.js"></script>
 </body>
@@ -255,8 +255,8 @@ def build_home():
     links = ext_link(*f["links"][0])                                          # Steam only on home
     tools = "".join(f'<li class="chip t-tool">{e(t)}</li>' for t in HOME["tools"])
     # Dialogue box: the name sits in the top edge and the bio is the spoken line. The portrait is a small
-    # screen where site.js builds a tiny level and plays it once, so it acts out the bio (decorative).
-    profile = f"""<div class="pf"><div class="lv-screen" data-level aria-hidden="true"><canvas></canvas></div>
+    # screen where site.js draws Nat from behind, photographing a city at night (decorative).
+    profile = f"""<div class="pf"><div class="pt-screen" data-portrait aria-hidden="true"><canvas></canvas></div>
       <div class="pf-right">
         <div class="pf-say">
           <div class="pf-tag"><h1 class="hero-intro">{e(HOME['player'])}<span class="sr-only">, game designer</span><span class="cursor" aria-hidden="true">_</span></h1></div>
