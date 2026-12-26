@@ -5,6 +5,7 @@ Folders starting with "_" are not published by GitHub Pages, so this script stay
 """
 import re
 import json
+import hashlib
 import os
 import random
 import shutil
@@ -19,6 +20,13 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700"
          "&family=IBM+Plex+Sans:wght@400;500&family=Martian+Mono:wdth,wght@75..112.5,300..500"
          "&family=Tiny5&display=swap")
 NAV = [("ABOUT", "about/"), ("PROJECTS", "projects/"), ("CONTACT", "contact/")]
+
+
+def versioned(name):
+    """assets/style.css?v=<hash>: the address changes whenever the file does, so a returning visitor's
+    browser never pairs a new page with its saved copy of the old styles or script."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
+        return f"assets/{name}?v={hashlib.sha256(f.read()).hexdigest()[:8]}"
 
 
 def write(rel, text):
@@ -80,7 +88,7 @@ def page(rel_out, title, desc, body, active=None, p=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="{p}assets/style.css">
+<link rel="stylesheet" href="{p}{versioned('style.css')}">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -104,7 +112,7 @@ def page(rel_out, title, desc, body, active=None, p=None):
   </div>
   <p class="footer-note">&copy; {SITE['published']} {SITE['name']}</p>
 </footer>
-<script src="{p}assets/site.js"></script>
+<script src="{p}{versioned('site.js')}"></script>
 </body>
 </html>
 """
