@@ -62,76 +62,80 @@
     cueCheck();
   }
 
-  // ---------- Home: the PLAYER PROFILE snake ----------
-  // A plain line slithers through a small screen and eats 3 pixels; each one lights up a CLASS tag while
-  // the bio types. Once it stops (about 4 s), its end thins into the logo's foot and the eyes open. The
-  // face is never thicker than the body. Plays once per visit; otherwise it is drawn in its resting pose.
+  // ---------- Home: the PLAYER PROFILE level ----------
+  // Acts out the bio: a tiny level is built block by block, then a player runs it, picks up 3 pixels (each
+  // lights up a CLASS tag) and raises the flag. About 4 s, once per visit; otherwise only the finished level.
   (function () {
-    var box = document.querySelector("[data-snake]");
+    var box = document.querySelector("[data-level]");
     if (!box) return;
     var seen = false;
     try { seen = sessionStorage.getItem("introSeen") === "1"; sessionStorage.setItem("introSeen", "1"); } catch (err) {}
     var pf = box.closest(".pf"), cursor = pf.querySelector(".cursor"), line = pf.querySelector(".hero-bio");
     var chips = pf.querySelectorAll(".class-chips .chip"), cv = box.querySelector("canvas"), c = cv.getContext("2d");
     var phone = window.matchMedia("(max-width: 640px)");
-    // 6 x 6 cells: the corners the snake turns at, and the 3 pixels it eats (Gameplay, Level, UX/UI colors)
-    var corners = [[-1, 5], [5, 5], [5, 0], [0, 0], [0, 5], [1, 5], [1, 3], [3, 3], [3, 1], [5, 1]];
-    var foods = [[3, 5], [5, 2], [2, 0]], COLORS = ["#9ef5d6", "#d9bdf0", "#9dc4ff"];
-    var path = [corners[0]];
-    corners.slice(1).forEach(function (b) {
-      var a = path[path.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
-      while (a[0] !== b[0] || a[1] !== b[1]) { a = [a[0] + dx, a[1] + dy]; path.push(a); }
-    });
-    var total = path.length - 1, REST = 9, W, U, off, Z, dp, grad;
-    function size() {     // Z: body thickness, then foot, gap, eyes and face length, in the logo's proportions
-      var small = phone.matches;
-      W = small ? 72 : 168; U = small ? 11 : 26; off = (W - 6 * U) / 2; dp = Math.max(1, window.devicePixelRatio || 1);
-      Z = small ? { t: 8, foot: 2.33, gap: 1.67, eh: 4, ew: 2.33, eg: 2, len: 9.67, food: 3 }
-                : { t: 18, foot: 5, gap: 4, eh: 9, ew: 5, eg: 4, len: 22, food: 8 };
+
+    // The level, on a 12 x 12 grid: [first column, last column, row]
+    var tiles = [];
+    [[0, 3, 10], [6, 9, 8], [0, 3, 5], [8, 11, 3]].forEach(function (p) { for (var x = p[0]; x <= p[1]; x++) tiles.push([x, p[2]]); });
+    // The run: [x from, y from, x to, y to, ms, jump height]
+    var run = [[1, 9, 3, 9, 200, 0], [3, 9, 6, 7, 420, 2.4], [6, 7, 7, 7, 110, 0], [7, 7, 3, 4, 420, 2.6], [3, 4, 1, 4, 200, 0],
+               [1, 4, 3, 4, 200, 0], [3, 4, 8, 2, 420, 2.2], [8, 2, 9, 2, 120, 0]];
+    var picks = [[4.5, 5.6, 410], [1, 4, 1350], [5.5, .8, 1760]], COLORS = ["#9ef5d6", "#d9bdf0", "#9dc4ff"];   // x, y, ms into the run
+    var TILE = 55, DROP = 130, BUILD = tiles.length * TILE + DROP + 120, RUN = run.reduce(function (a, r) { return a + r[4]; }, 0), FLAG = 240;
+    var END = BUILD + RUN + FLAG, W, U, dp;
+
+    function size() {
+      W = phone.matches ? 72 : 168; U = W / 12; dp = Math.max(1, window.devicePixelRatio || 1);
       cv.width = cv.height = Math.round(W * dp); c.setTransform(dp, 0, 0, dp, 0, 0);
-      grad = c.createLinearGradient(0, 0, W, W);
-      grad.addColorStop(0, "#e8fff8"); grad.addColorStop(.55, "#a6f6da"); grad.addColorStop(1, "#5fd9b3");
     }
-    var px = function (v) { return off + (v + .5) * U; };
     var fix = function (v) { return Math.round(v * dp) / dp; };      // whole device pixels: sharp edges, no seams
-    function rect(x1, y1, x2, y2) {
-      x1 = fix(x1); y1 = fix(y1); x2 = fix(x2); y2 = fix(y2);
+    function rect(x, y, w, h, color) {                               // in grid units
+      c.fillStyle = color;
+      var x1 = fix(x * U), y1 = fix(y * U), x2 = fix((x + w) * U), y2 = fix((y + h) * U);
       if (x2 > x1 && y2 > y1) c.fillRect(x1, y1, x2 - x1, y2 - y1);
     }
-    // s = distance travelled, len = body length (cells). open: 0 = plain end, 1 = foot. eyes: 0..1. look: small eye offset.
-    function draw(s, len, open, eyes, look, eaten) {
-      c.clearRect(0, 0, W, W);
-      foods.forEach(function (f, i) {
-        if (i < eaten) return;
-        c.fillStyle = COLORS[i];
-        rect(px(f[0]) - Z.food / 2, px(f[1]) - Z.food / 2, px(f[0]) + Z.food / 2, px(f[1]) + Z.food / 2);
-      });
-      var t = Z.t / 2, k0 = Math.min(total - 1, Math.max(0, Math.ceil(s) - 1)), A = path[k0], B = path[k0 + 1];
-      var dir = B[0] - A[0], face = open > 0 ? Z.len : 0, end = s - face / U;     // the face only opens at rest, facing right
-      c.fillStyle = grad;
-      for (var k = Math.max(0, Math.floor(s - len)); k < end && k < total; k++) {
-        var p = path[k], q = path[k + 1], u = Math.max(0, s - len - k), v = Math.min(1, end - k);
-        var x1 = px(p[0] + (q[0] - p[0]) * u), y1 = px(p[1] + (q[1] - p[1]) * u);
-        var x2 = px(p[0] + (q[0] - p[0]) * v), y2 = px(p[1] + (q[1] - p[1]) * v);
-        rect(Math.min(x1, x2) - t, Math.min(y1, y2) - t, Math.max(x1, x2) + t, Math.max(y1, y2) + t);
+    function playerAt(ms) {
+      for (var k = 0; k < run.length; k++) {
+        var r = run[k];
+        if (ms < r[4] || k === run.length - 1) {
+          var p = Math.min(1, ms / r[4]);
+          return [r[0] + (r[2] - r[0]) * p, r[1] + (r[3] - r[1]) * p - 4 * r[5] * p * (1 - p), Math.sign(r[2] - r[0])];
+        }
+        ms -= r[4];
       }
-      if (!face) return;
-      var front = px(A[0] + dir * (s - k0)) + t, back = front - face, floor = px(A[1]) + t;
-      rect(back, floor - (Z.t - (Z.t - Z.foot) * open), front, floor);
-      var e2 = front - (Z.len - 2 * Z.ew - 2 * Z.eg) + look[0], low = floor - Z.foot - Z.gap + look[1];
-      [e2 - Z.ew, e2 - 2 * Z.ew - Z.eg].forEach(function (x) { if (eyes > 0) rect(Math.max(x, back), low - Z.eh * eyes, x + Z.ew, low); });
+    }
+    // t = ms since the start; END = the finished level. look: where the eyes point (-1..1).
+    function draw(t, look) {
+      c.clearRect(0, 0, W, W);
+      for (var x = 0; x < 12; x++) { rect(x + .3, 11.55, .4, .45, "#6f7bb5"); rect(x, 11.8, 1, .2, "#6f7bb5"); }     // spikes
+      tiles.forEach(function (b, i) {
+        var a = (t - i * TILE) / DROP;
+        if (a <= 0) return;
+        var y = b[1] - (1 - Math.min(1, a)) * 1.2;
+        rect(b[0], y, 1, 1, "#33417f"); rect(b[0], y, 1, .28, "#c9d0f0");
+      });
+      var ms = t - BUILD, up = Math.max(0, Math.min(1, (ms - RUN) / FLAG));
+      if (ms < 0 && t < tiles.length * TILE) return;
+      rect(10.7, .3, .22, 2.7, "#c9d0f0");                                              // flag: up once the level is done
+      rect(9.3, 1.9 - 1.6 * up, 1.4, .9, up === 1 ? "#d9bdf0" : "#7f6f9a");
+      picks.forEach(function (p, i) { if (ms < p[2]) rect(p[0] + .25, p[1] + .25, .5, .5, COLORS[i]); });
+      var at = playerAt(Math.max(0, ms)), px = Math.round(at[0] * 4) / 4, py = Math.round(at[1] * 4) / 4;
+      if (ms >= RUN) px = 8.1;                                                          // steps back to look at the flag
+      rect(px, py, 1, 1, "#a6f6da");
+      var ex = look ? look[0] * .1 : at[2] * .12, ey = look ? look[1] * .1 : 0;
+      rect(px + .24 + ex, py + .26 + ey, .17, .42, "#0b1438"); rect(px + .6 + ex, py + .26 + ey, .17, .42, "#0b1438");
     }
 
-    // At rest the eyes glance toward the mouse. Redrawn only when they move.
-    var resting = false, look = [0, 0];
-    function rest() { resting = true; draw(total, REST, 1, 1, look, 3); }
+    // Once finished, the eyes glance toward the mouse. Redrawn only when they move.
+    var done = false, look = [1, 0];
+    function rest() { done = true; draw(END, look); }
     window.addEventListener("pointermove", function (ev) {
-      if (!resting || reduce || ev.pointerType === "touch") return;
-      var r = cv.getBoundingClientRect(), dx = ev.clientX - r.left - px(5), dy = ev.clientY - r.top - px(1), one = phone.matches ? .67 : 1;
-      var to = [Math.abs(dx) < 14 ? 0 : Math.sign(dx) * one, Math.abs(dy) < 14 ? 0 : Math.sign(dy) * one];
+      if (!done || reduce || ev.pointerType === "touch") return;
+      var r = cv.getBoundingClientRect(), dx = ev.clientX - r.left - 8.6 * U, dy = ev.clientY - r.top - 2.5 * U;
+      var to = [Math.abs(dx) < 14 ? 0 : Math.sign(dx), Math.abs(dy) < 14 ? 0 : Math.sign(dy)];
       if (to[0] !== look[0] || to[1] !== look[1]) { look = to; rest(); }
     }, { passive: true });
-    window.addEventListener("resize", function () { size(); if (resting) { look = [0, 0]; rest(); } });
+    window.addEventListener("resize", function () { size(); if (done) rest(); });
     size();
     if (reduce || seen) { rest(); if (!reduce) cursor.classList.add("go"); return; }
 
@@ -142,25 +146,17 @@
       var r = document.createElement("span"); r.className = "pf-rest"; r.textContent = full.slice(n); line.append(r);
     }
     function type(n) { say(n); if (n < full.length) setTimeout(function () { type(n + 1); }, 24); }
-    pf.classList.add("sn-wait"); say(0);
-    var s = 0, last = 0, stop = 0, eaten = 0;
-    function frame(t) {
-      s = Math.min(total, s + Math.min(50, t - (last || t)) / 95); last = t;
-      while (eaten < 3) {
-        var f = foods[eaten], i = path.findIndex(function (p) { return p[0] === f[0] && p[1] === f[1]; });
-        if (s < i - .3) break;
-        if (chips[eaten]) chips[eaten].classList.add("lit");
-        eaten++;
-      }
-      if (s >= total && !stop) stop = t;
-      var a = stop ? t - stop : -1;
-      if (a > 1200) { pf.classList.remove("sn-wait"); rest(); return; }
-      var open = stop ? Math.max(0, Math.min(1, Math.ceil((a - 180) / 60) / 4)) : 0;
-      var eyes = Math.max(0, Math.min(1, Math.ceil((a - 420) / 60) / 3)) * (a > 1000 && a < 1110 ? .3 : 1);
-      draw(stop ? s : Math.floor(s * 3) / 3, 3 + 2 * eaten, open, eyes, look, eaten);
+    pf.classList.add("lv-wait"); say(0);
+    var t = 0, last = 0, got = 0;
+    function frame(now) {
+      t += Math.min(50, now - (last || now)); last = now;
+      while (got < 3 && t - BUILD >= picks[got][2]) { if (chips[got]) chips[got].classList.add("lit"); got++; }
+      if (t >= END) { pf.classList.remove("lv-wait"); rest(); return; }
+      draw(t, null);
       requestAnimationFrame(frame);
     }
-    setTimeout(function () { type(0); requestAnimationFrame(frame); }, 400);
+    draw(0, null);
+    setTimeout(function () { type(0); requestAnimationFrame(frame); }, 300);
   })();
 
   // ---------- Home: "Out now" light flickers on once it's on screen ----------

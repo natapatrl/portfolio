@@ -3,6 +3,7 @@
 SITE = {
     "name": "Natapatr Lorsathian",
     "short": "Nat",
+    "published": "2026",     # copyright notice: the year the site first went live
     "base_url": "https://natapatrl.github.io/portfolio/",
     "description": "Natapatr (Nat) Lorsathian - gameplay, level and UX/UI designer. "
                    "Puzzle, platformer and level design work in Unity, Unreal and UEFN.",
