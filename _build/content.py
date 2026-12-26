@@ -19,7 +19,7 @@ HOME = {
     "profile_title": "PLAYER PROFILE",
     "player_label": "PLAYER",
     "player": "NAT",
-    "bio": 'I design for the "Wait, you can do THAT?" moments.',
+    "bio": "A great game must first and foremost feel good to play.",   # Nat's own sentence, from the old About page
     "class_label": "CLASS",
     # Shown as the colour-coded discipline chips used on the project tags.
     "classes": ["Gameplay Design", "Level Design", "UX/UI Design"],

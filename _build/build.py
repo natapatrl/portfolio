@@ -255,7 +255,7 @@ def build_home():
     links = ext_link(*f["links"][0])                                          # Steam only on home
     tools = "".join(f'<li class="chip t-tool">{e(t)}</li>' for t in HOME["tools"])
     # Dialogue box: the name sits in the top edge and the bio is the spoken line. The portrait is a small
-    # screen where site.js draws Nat from behind, photographing a city at night (decorative).
+    # screen where site.js plays a tiny block game with Nat as the block (decorative).
     profile = f"""<div class="pf"><div class="pt-screen" data-portrait aria-hidden="true"><canvas></canvas></div>
       <div class="pf-right">
         <div class="pf-say">

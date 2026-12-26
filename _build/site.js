@@ -63,10 +63,10 @@
   }
 
   // ---------- Home: the PLAYER PROFILE portrait ----------
-  // Nat from behind: headphones on, the black hoodie with the pixel-blue pattern worn as a cape, looking over a
-  // city at night. Windows come on, one of them odd (lavender); a viewfinder closes in on it and takes the
-  // photo, which lights up the CLASS tags. About 3 s, then it rests. Plays on the first visit and on reload;
-  // coming back to Home from another page shows the finished picture. 36 x 36 pixel art: 5 px a cell, 2 on phones.
+  // A tiny block game with Nat as the block: headphones and a pixel-blue cape (the hoodie). A level gets built,
+  // but its top ledge is out of reach. Nat stops at the one odd tile, hops on it, and 3 hidden blocks appear (each
+  // lights up a CLASS tag). Then it's up to the ledge, to enjoy the view. About 4 s. Plays on the first visit and
+  // on reload; coming back to Home from another page shows the finished picture.
   (function () {
     var box = document.querySelector("[data-portrait]");
     if (!box) return;
@@ -77,96 +77,82 @@
     var pf = box.closest(".pf"), cursor = pf.querySelector(".cursor"), line = pf.querySelector(".hero-bio");
     var chips = pf.querySelectorAll(".class-chips .chip"), cv = box.querySelector("canvas"), c = cv.getContext("2d");
     var phone = window.matchMedia("(max-width: 640px)");
-    var N = 36, U, dp;
+    var N = 12, U, dp;                                                // 12 x 12 cells: 14 px each, 6 on phones
     var fix = function (v) { return Math.round(v * dp) / dp; };      // whole device pixels: sharp edges, no seams
     function size() {
-      U = phone.matches ? 2 : 5; dp = Math.max(1, window.devicePixelRatio || 1);
+      U = phone.matches ? 6 : 14; dp = Math.max(1, window.devicePixelRatio || 1);
       cv.width = cv.height = Math.round(N * U * dp); c.setTransform(dp, 0, 0, dp, 0, 0);
     }
     function px(x, y, w, h, color) {
       c.fillStyle = color;
-      var x1 = fix(x * U), y1 = fix(y * U);
-      c.fillRect(x1, y1, fix((x + w) * U) - x1, fix((y + h) * U) - y1);
+      var x1 = fix(x * U), y1 = fix(y * U), x2 = fix((x + w) * U), y2 = fix((y + h) * U);
+      if (x2 > x1 && y2 > y1) c.fillRect(x1, y1, x2 - x1, y2 - y1);
     }
 
-    var SKY = [[0, "#0d1740"], [6, "#111d50"], [11, "#162763"], [16, "#1d357f"], [20, "#27469f"], [23, "#345cc0"]];
-    var STARS = [[3, 3], [9, 1], [16, 5], [21, 2], [33, 4], [2, 9]];
-    // buildings: x, top, width, color; windows sit on a 2-cell grid inside them
-    var CITY = [[13, 24, 9, "#1a2c70"], [0, 16, 5, "#111c4a"], [18, 19, 5, "#152256"], [23, 9, 9, "#101a45"], [32, 15, 4, "#152256"]];
-    var ODD = [28, 14], wins = [];
-    CITY.forEach(function (b) {
-      for (var y = b[1] + 2; y < 30; y += 3) for (var x = b[0] + 1; x < b[0] + b[2] - 1; x += 2) wins.push([x, y]);
-    });
-    wins.forEach(function (w, i) { w[2] = (i * 37) % 100; });        // the order they come on; about 2 in 3 do
-    // . empty  h hair  H hair, lit  a headband  p earcup  P its shadow  s skin  k hoodie  f hood lying on the back  e lit edge
-    var NAT = [
-      "......aaaaaa......",
-      "....aahhhhhhaa....",
-      "....hhhHHhhhhh....",
-      "...hhHHHhhhhhhh...",
-      "...hhHHhhhhhhhh...",
-      "..pphHhhhhhhhhpp..",
-      "..pPhhhhhhhhhhPp..",
-      "..pPhhhhhHhhhhPp..",
-      "..pphhhhhHhhhhpp..",
-      "....hhhhhhhhhh....",
-      ".....h.hhhh.h.....",
-      ".......ssss.......",
-      ".....effffffe.....",
-      "...ekffffffffke...",
-      "..ekkkffffffkkke..",
-      ".ekkkkkffffkkkkke.",
-      ".ekkkkkkkkkkkkkke.",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke",
-      "ekkkkkkkkkkkkkkkke"
-    ].map(function (row, y) {
-      // the hoodie's pixels: loose blocks near the shoulders, packed toward the hem
-      return row.split("").map(function (ch, x) {
-        if (ch !== "k" || y < 14) return ch;
-        var bx = x >> 1, by = y >> 1, big = (bx * 73 + by * 151 + bx * by * 37) % 100, one = (x * 59 + y * 97 + x * y * 23) % 100;
-        if (big > (y - 13) * 7 || one > 82) return ch;
-        return one < 26 ? "B" : one < 62 ? "b" : "d";
-      }).join("");
-    });
-    var INK = { h: "#1b1626", H: "#3d3450", a: "#7f8cc4", p: "#d5dcf7", P: "#7f8cc4", s: "#d9a884", k: "#05070f", f: "#141a33",
-                e: "#3b4f9c", d: "#15329a", b: "#2457ff", B: "#6f9bff" };
-    var WAKE = 800, NOTICE = 1000, AIM = 1500, SHOT = 2150, END = 3000;
-    function draw(t) {
-      SKY.forEach(function (s, i) { px(0, s[0], N, (SKY[i + 1] || [N])[0] - s[0], s[1]); });
-      STARS.forEach(function (s) { px(s[0], s[1], 1, 1, "#9fb0ea"); });
-      CITY.forEach(function (b) { px(b[0], b[1], b[2], N - b[1], b[3]); });
-      wins.forEach(function (w) {
-        var odd = w[0] === ODD[0] && w[1] === ODD[1];
-        px(w[0], w[1], 1, 2, odd && t >= NOTICE ? "#f0dcff" : !odd && w[2] < 66 && t >= w[2] / 66 * WAKE ? "#8ea6ee" : "#0f1a47");
-      });
-      if (t >= NOTICE) { px(ODD[0] - 1, ODD[1], 1, 2, "#7d63a8"); px(ODD[0] + 1, ODD[1], 1, 2, "#7d63a8"); }     // its glow
-      // viewfinder: closes in on the odd window in 4 steps, then stays
-      if (t >= AIM) {
-        var k = Math.min(3, Math.floor((t - AIM) / 130)), g = [6, 4, 3, 2][k], x1 = ODD[0] - 2 - g, y1 = ODD[1] - 2 - g, x2 = Math.min(N - 1, ODD[0] + 2 + g), y2 = ODD[1] + 3 + g;
-        if (t >= SHOT && t < SHOT + 130) px(x1 + 1, y1 + 1, x2 - x1 - 1, y2 - y1 - 1, "#ffffff");
-        [[x1, y1, 1, 1], [x2, y1, -1, 1], [x1, y2, 1, -1], [x2, y2, -1, -1]].forEach(function (q) {
-          px(q[2] > 0 ? q[0] : q[0] - 2, q[1], 3, 1, "#9ef5d6"); px(q[0], q[3] > 0 ? q[1] : q[1] - 2, 1, 3, "#9ef5d6");
-        });
+    var tiles = [];                                                  // [first column, last column, row]
+    [[0, 3, 10], [5, 8, 8], [8, 11, 3]].forEach(function (p) { for (var x = p[0]; x <= p[1]; x++) tiles.push([x, p[2]]); });
+    var ODD = [7, 8], HIDDEN = [[2, 5, "#9ef5d6"], [3, 5, "#d9bdf0"], [4, 5, "#9dc4ff"]];
+    var STARS = [[5.2, .9], [7, 2.2], [9.6, .7], [.8, 4.1], [10.8, 5.6], [5.6, 4.6]];
+    // The run: [x from, y from, x to, y to, ms, jump height, eyes x, eyes y]
+    var run = [[1, 9, 3, 9, 190, 0, 1, 0], [3, 9, 5, 7, 380, 1.9, 1, 0], [5, 7, 7, 7, 190, 0, 1, 0], [7, 7, 7, 7, 420, 0, 0, 1],
+               [7, 7, 7, 7, 260, 1.1, 0, 1], [7, 7, 7, 7, 380, 0, -1, -1], [7, 7, 4, 4, 420, 2.4, -1, 0], [4, 4, 8, 2, 440, 2.2, 1, 0], [8, 2, 8, 2, 1, 0, -1, -1]];
+    var TILE = 50, DROP = 130, BUILD = tiles.length * TILE + DROP + 100, SHOW = BUILD + 1440, STEP = 110;    // SHOW: the hop lands
+    var END = BUILD + run.reduce(function (a, r) { return a + r[4]; }, 0) + 250;
+    function at(ms) {
+      for (var k = 0; k < run.length; k++) {
+        var r = run[k];
+        if (ms < r[4] || k === run.length - 1) {
+          var p = Math.min(1, ms / r[4]);
+          return { x: r[0] + (r[2] - r[0]) * p, y: r[1] + (r[3] - r[1]) * p - 4 * r[5] * p * (1 - p), dx: Math.sign(r[2] - r[0]), air: r[5] > 0 && p < 1, ex: r[6], ey: r[7] };
+        }
+        ms -= r[4];
       }
-      // Nat: nods to the music, then holds still for the photo with the elbows up
-      var up = t >= AIM, nod = !up && Math.floor(t / 250) % 2 ? 1 : 0;
-      NAT.forEach(function (row, y) {
-        for (var x = 0; x < row.length; x++) if (row[x] !== ".") px(2 + x, 11 + y + (y < 11 ? nod : 0), 1, 1, INK[row[x]]);
+    }
+    function tile(x, y, top, side) { px(x, y, 1, 1, side); px(x, y, 1, .28, top); }
+    var facing = 1;
+    function draw(t, look) {
+      c.clearRect(0, 0, N * U, N * U);
+      STARS.forEach(function (s) { px(s[0], s[1], .22, .22, "#8f9bc9"); });
+      px(1.6, 1, 1.1, 1.5, "#aab6e6"); px(1.4, 1.2, 1.5, 1.1, "#aab6e6"); px(1.7, 1.4, .3, .3, "#8391cf"); px(2.2, 1.85, .22, .22, "#8391cf");     // moon
+      tiles.forEach(function (b, i) {
+        var a = (t - i * TILE) / DROP;
+        if (a <= 0) return;
+        var y = b[1] - (1 - Math.min(1, a)) * 1.2, odd = b[0] === ODD[0] && b[1] === ODD[1];
+        tile(b[0], y, odd ? "#d9bdf0" : "#c9d0f0", odd ? "#59488a" : "#33417f");
       });
-      if (up) [[1, 26], [19, 26]].forEach(function (a) { px(a[0], a[1], 2, 4, INK.k); px(a[0], a[1] - 1, 2, 1, INK.e); px(a[0] < 9 ? a[0] : a[0] + 1, a[1] + 1, 1, 2, INK.b); });   // elbows
+      HIDDEN.forEach(function (h, i) {
+        var a = t - SHOW - i * STEP;
+        if (a >= 0) { px(h[0], h[1], 1, 1, a < 90 ? "#ffffff" : "#33417f"); px(h[0], h[1], 1, .28, a < 90 ? "#ffffff" : h[2]); }
+      });
+      if (t < tiles.length * TILE) return;
+      var m = at(Math.max(0, t - BUILD)), x = fix(m.x * U) / U, y = fix(m.y * U) / U;
+      if (m.dx) facing = m.dx; else if (t >= END - 251) facing = -1;                    // at the end: turned to the view
+      // cape: streams out behind while moving, hangs down when still
+      var back = facing > 0 ? x - .32 : x + 1, out = facing > 0 ? -1 : 1, wave = Math.floor(t / 90) % 2 * .12;
+      if (m.dx || m.air) {
+        px(back, y + .42, .32, .4, "#2457ff"); px(back + out * .32, y + .36 + wave, .32, .34, "#6f9bff"); px(back + out * .64, y + .48 - wave, .32, .28, "#2457ff");
+      } else {
+        px(back, y + .55, .34, .3, "#2457ff"); px(back + out * .1, y + .8, .44, .2, "#6f9bff"); px(back + out * .34, y + .72, .22, .28, "#2457ff");
+      }
+      px(x, y, 1, 1, "#a6f6da");
+      var ex = (look ? look[0] : m.ex) * .13, ey = (look ? look[1] : m.ey) * .11;
+      px(x + .24 + ex, y + .3 + ey, .17, .4, "#0b1438"); px(x + .6 + ex, y + .3 + ey, .17, .4, "#0b1438");
+      px(x, y - .22, 1, .15, "#8f9bc9"); px(x - .14, y - .1, .14, .36, "#8f9bc9"); px(x + 1, y - .1, .14, .36, "#8f9bc9");       // headphones: band
+      px(x - .28, y + .24, .28, .46, "#e8ecff"); px(x + 1, y + .24, .28, .46, "#e8ecff");                                          // and cups
     }
 
-    function rest() { draw(END); }
-    var done = false;
+    // At rest the eyes glance toward the mouse, otherwise at the moon. Redrawn only when they move.
+    var done = false, gaze = [-1, -1];
+    function rest() { done = true; facing = -1; draw(END, gaze); }
+    window.addEventListener("pointermove", function (ev) {
+      if (!done || reduce || ev.pointerType === "touch") return;
+      var r = cv.getBoundingClientRect(), dx = ev.clientX - r.left - 8.5 * U, dy = ev.clientY - r.top - 2.5 * U;
+      var to = [Math.abs(dx) < 14 ? 0 : Math.sign(dx), Math.abs(dy) < 14 ? 0 : Math.sign(dy)];
+      if (to[0] !== gaze[0] || to[1] !== gaze[1]) { gaze = to; rest(); }
+    }, { passive: true });
     window.addEventListener("resize", function () { size(); if (done) rest(); });
     size();
-    if (reduce || seen) { done = true; rest(); if (!reduce) cursor.classList.add("go"); return; }
+    if (reduce || seen) { rest(); if (!reduce) cursor.classList.add("go"); return; }
 
     var full = line.textContent;
     function say(n) {
@@ -179,8 +165,8 @@
     var t = 0, last = 0, got = 0;
     function frame(now) {
       t += Math.min(50, now - (last || now)); last = now;
-      while (got < 3 && t >= SHOT + 60 + got * 110) { if (chips[got]) chips[got].classList.add("lit"); got++; }
-      if (t >= END) { done = true; pf.classList.remove("pt-wait"); rest(); return; }
+      while (got < 3 && t >= SHOW + got * STEP) { if (chips[got]) chips[got].classList.add("lit"); got++; }
+      if (t >= END) { pf.classList.remove("pt-wait"); rest(); return; }
       draw(t);
       requestAnimationFrame(frame);
     }
