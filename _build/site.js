@@ -63,10 +63,12 @@
   }
 
   // ---------- Home: the PLAYER PROFILE portrait ----------
-  // A tiny block game with Nat as the block: headphones and a pixel-blue cape (the hoodie). A level gets built,
-  // but its top ledge is out of reach. Nat stops at the one odd tile, hops on it, and 3 hidden blocks appear (each
-  // lights up a CLASS tag). Then it's up to the ledge, to enjoy the view. About 4 s. Plays on the first visit and
-  // on reload; coming back to Home from another page shows the finished picture.
+  // A tiny block game with Nat as the block: headphones and the pixel-blue hoodie worn as a cape. A level gets
+  // built, but its top ledge is out of reach. Nat spots the pressure plate and hops on; it charges up in 3 steps,
+  // each bringing in a hidden block and lighting a CLASS tag. Then it's up to the ledge, where a star falls.
+  // Two quiet nods for people who know: plates you stand on (Destiny 2) and fallen stars at night (Terraria).
+  // About 4 s. Plays on the first visit, on reload, and on a click on the picture (no visible control, on purpose);
+  // coming back to Home from another page shows the finished picture.
   (function () {
     var box = document.querySelector("[data-portrait]");
     if (!box) return;
@@ -91,13 +93,14 @@
 
     var tiles = [];                                                  // [first column, last column, row]
     [[0, 3, 10], [5, 8, 8], [8, 11, 3]].forEach(function (p) { for (var x = p[0]; x <= p[1]; x++) tiles.push([x, p[2]]); });
-    var ODD = [7, 8], HIDDEN = [[2, 5, "#9ef5d6"], [3, 5, "#d9bdf0"], [4, 5, "#9dc4ff"]];
+    var HIDDEN = [[2, 5, "#9ef5d6"], [3, 5, "#d9bdf0"], [4, 5, "#9dc4ff"]], PLATE = [7, 8];
     var STARS = [[5.2, .9], [7, 2.2], [9.6, .7], [.8, 4.1], [10.8, 5.6], [5.6, 4.6]];
     // The run: [x from, y from, x to, y to, ms, jump height, eyes x, eyes y]
-    var run = [[1, 9, 3, 9, 190, 0, 1, 0], [3, 9, 5, 7, 380, 1.9, 1, 0], [5, 7, 7, 7, 190, 0, 1, 0], [7, 7, 7, 7, 420, 0, 0, 1],
-               [7, 7, 7, 7, 260, 1.1, 0, 1], [7, 7, 7, 7, 380, 0, -1, -1], [7, 7, 4, 4, 420, 2.4, -1, 0], [4, 4, 8, 2, 440, 2.2, 1, 0], [8, 2, 8, 2, 1, 0, -1, -1]];
-    var TILE = 50, DROP = 130, BUILD = tiles.length * TILE + DROP + 100, SHOW = BUILD + 1440, STEP = 110;    // SHOW: the hop lands
-    var END = BUILD + run.reduce(function (a, r) { return a + r[4]; }, 0) + 250;
+    var run = [[1, 9, 3, 9, 170, 0, 1, 0], [3, 9, 5, 7, 370, 1.9, 1, 0], [5, 7, 5.6, 7, 80, 0, 1, 0], [5.6, 7, 5.6, 7, 450, 0, 1, 1],
+               [5.6, 7, 7, 7, 300, 1.2, 1, 1], [7, 7, 7, 7, 520, 0, -1, -1], [7, 7, 4, 4, 400, 2.4, -1, 0], [4, 4, 8, 2, 430, 2.2, 1, 0], [8, 2, 8, 2, 1, 0, 1, 0]];
+    var sum = function (n) { return run.slice(0, n).reduce(function (a, r) { return a + r[4]; }, 0); };
+    var TILE = 42, DROP = 130, STEP = 140, BUILD = tiles.length * TILE + DROP + 80;
+    var SPOT = BUILD + sum(3), SHOW = BUILD + sum(5), FALL = BUILD + sum(8) - 60, END = FALL + 560;          // sees it, stands on it, star
     function at(ms) {
       for (var k = 0; k < run.length; k++) {
         var r = run[k];
@@ -109,6 +112,7 @@
       }
     }
     function tile(x, y, top, side) { px(x, y, 1, 1, side); px(x, y, 1, .28, top); }
+    function star(x, y) { px(x - .12, y - .36, .24, .72, "#ffd76a"); px(x - .36, y - .12, .72, .24, "#ffd76a"); px(x - .12, y - .12, .24, .24, "#fff6d8"); }
     var facing = 1;
     function draw(t, look) {
       c.clearRect(0, 0, N * U, N * U);
@@ -117,33 +121,50 @@
       tiles.forEach(function (b, i) {
         var a = (t - i * TILE) / DROP;
         if (a <= 0) return;
-        var y = b[1] - (1 - Math.min(1, a)) * 1.2, odd = b[0] === ODD[0] && b[1] === ODD[1];
-        tile(b[0], y, odd ? "#d9bdf0" : "#c9d0f0", odd ? "#59488a" : "#33417f");
+        tile(b[0], b[1] - (1 - Math.min(1, a)) * 1.2, "#c9d0f0", "#33417f");
       });
       HIDDEN.forEach(function (h, i) {
         var a = t - SHOW - i * STEP;
-        if (a >= 0) { px(h[0], h[1], 1, 1, a < 90 ? "#ffffff" : "#33417f"); px(h[0], h[1], 1, .28, a < 90 ? "#ffffff" : h[2]); }
+        if (a < 0) return;
+        px(h[0], h[1], 1, 1, a < 90 ? "#ffffff" : "#33417f"); px(h[0], h[1], 1, .28, a < 90 ? "#ffffff" : h[2]);
+        px(PLATE[0] + (phone.matches ? 1 + i * 2 : 1 + i * 4.5) / U, PLATE[1] + .5, (phone.matches ? 1.5 : 3) / U, .22, h[2]);                    // the plate's charge, one light per block
       });
       if (t < tiles.length * TILE) return;
+      if (t < SHOW) {                                                                  // plate: raised and pulsing, then pressed flat
+        var glow = Math.floor(t / 180) % 2;
+        px(PLATE[0] + .07, PLATE[1] - .22, .86, .22, glow ? "#ffffff" : "#d9bdf0");
+        if (glow) { px(PLATE[0] + .07, PLATE[1] - .72, .15, .3, "#7d63a8"); px(PLATE[0] + .78, PLATE[1] - .72, .15, .3, "#7d63a8"); px(PLATE[0] + .42, PLATE[1] - .95, .15, .4, "#7d63a8"); }
+      } else px(PLATE[0], PLATE[1], 1, .28, "#d9bdf0");
+      if (t >= FALL) {                                                                 // falling star, then it stays on the ledge
+        var f = Math.min(1, (t - FALL) / 380), sx = 7.3 + 3.2 * f, sy = -.8 + 3.4 * f;
+        if (f < 1) for (var k = 1; k < 5; k++) px(sx - k * .34 - .1, sy - k * .36 - .1, .2, .2, k < 3 ? "#ffd76a" : "#8a7747");
+        star(sx, sy);
+      }
       var m = at(Math.max(0, t - BUILD)), x = fix(m.x * U) / U, y = fix(m.y * U) / U;
-      if (m.dx) facing = m.dx; else if (t >= END - 251) facing = -1;                    // at the end: turned to the view
-      // cape: streams out behind while moving, hangs down when still
-      var back = facing > 0 ? x - .32 : x + 1, out = facing > 0 ? -1 : 1, wave = Math.floor(t / 90) % 2 * .12;
+      if (m.dx) facing = m.dx; else if (t >= FALL) facing = 1;
+      // cape (behind the body): a wide sheet that streams out when moving, and hangs from the shoulders when still
+      var D = "#1a3fc4", M = "#2457ff", L = "#6f9bff", side = facing > 0 ? -1 : 1;
+      var strip = function (from, w, top, h, color) { px(side < 0 ? x - from - w : x + 1 + from, y + top, w, h, color); };
       if (m.dx || m.air) {
-        px(back, y + .42, .32, .4, "#2457ff"); px(back + out * .32, y + .36 + wave, .32, .34, "#6f9bff"); px(back + out * .64, y + .48 - wave, .32, .28, "#2457ff");
+        var w = Math.floor(t / 90) % 2 * .1;
+        strip(-.1, .53, .22, .74, D); strip(.43, .43, .22 + w, .74, D); strip(.86, .15, .36 + w, .5, D);         // one flat sheet off the whole back, straight hem
+        strip(.29, .15, .36, .15, L); strip(.36, .15, .65, .15, M); strip(.5, .15, .5 + w, .15, M); strip(.65, .15, .29 + w, .15, L); strip(.72, .15, .72 + w, .15, L); strip(.86, .15, .5 + w, .15, M);
       } else {
-        px(back, y + .55, .34, .3, "#2457ff"); px(back + out * .1, y + .8, .44, .2, "#6f9bff"); px(back + out * .34, y + .72, .22, .28, "#2457ff");
+        strip(0, .2, .5, .5, D); strip(.2, .16, .64, .36, D); strip(.36, .1, .82, .18, D); strip(-1.2, .2, .62, .38, D);
+        strip(.06, .15, .72, .15, L); strip(.2, .15, .85, .15, M); strip(-1.2, .13, .85, .15, M);
       }
       px(x, y, 1, 1, "#a6f6da");
-      var ex = (look ? look[0] : m.ex) * .13, ey = (look ? look[1] : m.ey) * .11;
-      px(x + .24 + ex, y + .3 + ey, .17, .4, "#0b1438"); px(x + .6 + ex, y + .3 + ey, .17, .4, "#0b1438");
-      px(x, y - .22, 1, .15, "#8f9bc9"); px(x - .14, y - .1, .14, .36, "#8f9bc9"); px(x + 1, y - .1, .14, .36, "#8f9bc9");       // headphones: band
-      px(x - .28, y + .24, .28, .46, "#e8ecff"); px(x + 1, y + .24, .28, .46, "#e8ecff");                                          // and cups
+      px(x, y + .76, 1, .14, M); px(x + (facing > 0 ? .56 : .3), y + .76, .14, .24, L);                         // sleeves tied at the front
+      var ex = (look ? look[0] : m.ex) * .13, ey = (look ? look[1] : m.ey) * .08;
+      px(x + .24 + ex, y + .24 + ey, .17, .38, "#0b1438"); px(x + .6 + ex, y + .24 + ey, .17, .38, "#0b1438");
+      px(x, y - .22, 1, .15, "#8f9bc9"); px(x - .14, y - .1, .14, .3, "#8f9bc9"); px(x + 1, y - .1, .14, .3, "#8f9bc9");       // headphones: band
+      px(x - .28, y + .18, .28, .42, "#e8ecff"); px(x + 1, y + .18, .28, .42, "#e8ecff");                                      // and cups
+      if (t >= SPOT + 60 && t < SPOT + 450) { px(x + .38, y - 1.3, .24, .56, "#9ef5d6"); px(x + .38, y - .62, .24, .2, "#9ef5d6"); }     // "!"
     }
 
-    // At rest the eyes glance toward the mouse, otherwise at the moon. Redrawn only when they move.
-    var done = false, gaze = [-1, -1];
-    function rest() { done = true; facing = -1; draw(END, gaze); }
+    // At rest the eyes glance toward the mouse, otherwise at the star. Redrawn only when they move.
+    var done = false, gaze = [1, 0];
+    function rest() { done = true; facing = 1; draw(END, gaze); }
     window.addEventListener("pointermove", function (ev) {
       if (!done || reduce || ev.pointerType === "touch") return;
       var r = cv.getBoundingClientRect(), dx = ev.clientX - r.left - 8.5 * U, dy = ev.clientY - r.top - 2.5 * U;
@@ -152,6 +173,25 @@
     }, { passive: true });
     window.addEventListener("resize", function () { size(); if (done) rest(); });
     size();
+
+    var t = 0, last = 0, got = 0;
+    function frame(now) {
+      t += Math.min(50, now - (last || now)); last = now;
+      while (got < 3 && t >= SHOW + got * STEP) { if (chips[got]) chips[got].classList.add("lit"); got++; }
+      if (t >= END) { pf.classList.remove("pt-wait"); rest(); return; }
+      draw(t);
+      requestAnimationFrame(frame);
+    }
+    function play() { done = false; t = last = got = 0; facing = 1; gaze = [1, 0]; requestAnimationFrame(frame); }
+    // Click or tap the picture to play it again. The text and tags stay as they are; the tags only flash.
+    if (!reduce) {
+      box.classList.add("can-play");
+      box.addEventListener("click", function () {
+        if (!done) return;
+        chips.forEach(function (x) { x.classList.remove("lit"); });
+        play();
+      });
+    }
     if (reduce || seen) { rest(); if (!reduce) cursor.classList.add("go"); return; }
 
     var full = line.textContent;
@@ -162,16 +202,8 @@
     }
     function type(n) { say(n); if (n < full.length) setTimeout(function () { type(n + 1); }, 24); }
     pf.classList.add("pt-wait"); say(0);
-    var t = 0, last = 0, got = 0;
-    function frame(now) {
-      t += Math.min(50, now - (last || now)); last = now;
-      while (got < 3 && t >= SHOW + got * STEP) { if (chips[got]) chips[got].classList.add("lit"); got++; }
-      if (t >= END) { pf.classList.remove("pt-wait"); rest(); return; }
-      draw(t);
-      requestAnimationFrame(frame);
-    }
     draw(0);
-    setTimeout(function () { type(0); requestAnimationFrame(frame); }, 300);
+    setTimeout(function () { type(0); play(); }, 300);
   })();
 
   // ---------- Home: "Out now" light flickers on once it's on screen ----------
